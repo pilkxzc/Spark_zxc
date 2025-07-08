@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import AuthModal from "@/components/AuthModal";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+
+export default function Home() {
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const { user } = useAuth();
+
+  const openAuth = (mode: "login" | "register") => {
+    setAuthMode(mode);
+    setShowAuth(true);
+  };
+
+  return (
+    <main className="min-h-screen">
+      <Header onOpenAuth={openAuth} />
+      <Hero onOpenAuth={openAuth} />
+
+      {showAuth && (
+        <AuthModal
+          mode={authMode}
+          onClose={() => setShowAuth(false)}
+          onSwitchMode={setAuthMode}
+        />
+      )}
+      {/* Add profile navigation */}
+      {user && (
+        <Link
+          href="/profile"
+          className="text-black underline mt-4 block text-center"
+        >
+          Go to Profile
+        </Link>
+      )}
+    </main>
+  );
+}

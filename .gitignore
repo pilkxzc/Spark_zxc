@@ -1,0 +1,76 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store/
+.yarn/
+.yarnrc.yml
+
+# Next.js
+.next/
+.out/
+.vercel/
+.turbo/
+
+# Build
+build/
+dist/
+coverage/
+.cache/
+.parcel-cache/
+.sass-cache/
+.nyc_output/
+
+# Env
+.env
+.env.*
+.envrc
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Editor/IDE
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.code-workspace
+.history/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.swp
+*.swo
+*.log
+*.log.*
+*.local
+*.tmp
+
+# Lock files
+yarn.lock
+package-lock.json
+pnpm-lock.yaml
+
+# npm
+.npm/
+
+# VS Code search results
+.vscode-test/
+.vscode-remote/
+
+# Mac system files
+.AppleDouble
+.LSOverride
+
+# Windows system files
+ehthumbs.db
+Desktop.ini
+
+# Python cache (if any)
+__pycache__/
+*.py[cod] 
