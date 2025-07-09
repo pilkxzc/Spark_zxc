@@ -1,3 +1,5 @@
+import { supabase } from './supabaseClient';
+
 export interface Coin {
   id: string;
   symbol: string;
@@ -10,42 +12,28 @@ export interface Coin {
   image?: string;
 }
 
-class CoinService {
-  private coinsKey = "spark_coins";
-
-  getCoins(): Coin[] {
-    if (typeof window === "undefined") return [];
-    const coins = localStorage.getItem(this.coinsKey);
-    return coins ? JSON.parse(coins) : [];
+export class CoinService {
+  async getCoins() {
+    const { data, error } = await supabase.from('coins').select('*');
+    if (error) return [];
+    return data;
   }
 
-  saveCoins(coins: Coin[]): void {
-    localStorage.setItem(this.coinsKey, JSON.stringify(coins));
+  async addCoin(coin: Omit<any, 'id'>) {
+    const { data, error } = await supabase.from('coins').insert([coin]).select().single();
+    if (error) return null;
+    return data;
   }
 
-  addCoin(coin: Omit<Coin, "id">): Coin {
-    const coins = this.getCoins();
-    const newCoin: Coin = { ...coin, id: Date.now().toString() };
-    coins.push(newCoin);
-    this.saveCoins(coins);
-    return newCoin;
+  async updateCoin(id: number, updates: any) {
+    const { data, error } = await supabase.from('coins').update(updates).eq('id', id).select().single();
+    if (error) return null;
+    return data;
   }
 
-  updateCoin(id: string, updates: Partial<Coin>): Coin | null {
-    const coins = this.getCoins();
-    const idx = coins.findIndex(c => c.id === id);
-    if (idx === -1) return null;
-    coins[idx] = { ...coins[idx], ...updates };
-    this.saveCoins(coins);
-    return coins[idx];
-  }
-
-  deleteCoin(id: string): boolean {
-    const coins = this.getCoins();
-    const filtered = coins.filter(c => c.id !== id);
-    if (filtered.length === coins.length) return false;
-    this.saveCoins(filtered);
-    return true;
+  async deleteCoin(id: number) {
+    const { error } = await supabase.from('coins').delete().eq('id', id);
+    return !error;
   }
 }
 

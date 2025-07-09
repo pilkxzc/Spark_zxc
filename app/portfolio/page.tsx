@@ -21,15 +21,6 @@ export default function PortfolioPage() {
         usdt: user.balance.usdt ?? 0,
         spark: user.balance.spark ?? 0,
       });
-    } else {
-      // fallback: try localStorage
-      const u = JSON.parse(localStorage.getItem("user") || "null");
-      if (u && u.balance) setBalances({
-        btc: u.balance.btc ?? 0,
-        eth: u.balance.eth ?? 0,
-        usdt: u.balance.usdt ?? 0,
-        spark: u.balance.spark ?? 0,
-      });
     }
   }, [user]);
 

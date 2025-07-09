@@ -57,12 +57,20 @@ export default function MiningPage() {
   const [mining, setMining] = useState(false);
   const [pendingSpark, setPendingSpark] = useState(0);
   const miningInterval = useRef<NodeJS.Timeout | null>(null);
+  const [exchangeAmount, setExchangeAmount] = useState("");
+  const SPARK_TO_USDT = 1; // 1 SPARK = 1 USDT
 
   // Start mining: increment pendingSpark every second
   useEffect(() => {
     if (mining && user) {
-      miningInterval.current = setInterval(() => {
-        setPendingSpark((prev) => +(prev + 0.001).toFixed(3));
+      miningInterval.current = setInterval(async () => {
+        setPendingSpark((prev) => {
+          const next = +(prev + 0.001).toFixed(3);
+          // Оновлюємо баланс у базі (додаємо до поточного балансу SPARK)
+          const newSpark = +(spark + next).toFixed(3);
+          updateProfile({ balance: { ...user.balance, spark: newSpark } });
+          return next;
+        });
       }, 1000);
     } else {
       if (miningInterval.current) {
@@ -76,7 +84,7 @@ export default function MiningPage() {
         miningInterval.current = null;
       }
     };
-  }, [mining, user]);
+  }, [mining, user, spark, updateProfile]);
 
   // If user leaves or reloads, pendingSpark is lost
   useEffect(() => {
@@ -113,6 +121,19 @@ export default function MiningPage() {
     setMining(false);
   };
 
+  const handleExchange = async () => {
+    const amount = parseFloat(exchangeAmount);
+    if (!user || isNaN(amount) || amount <= 0) return;
+    if (user.balance.spark < amount) {
+      alert("Недостатньо SPARK для обміну!");
+      return;
+    }
+    const newSpark = +(user.balance.spark - amount).toFixed(3);
+    const newUsdt = +(user.balance.usdt + amount * SPARK_TO_USDT).toFixed(2);
+    await updateProfile({ balance: { ...user.balance, spark: newSpark, usdt: newUsdt } });
+    setExchangeAmount("");
+  };
+
   return (
     <main className="relative min-h-screen flex flex-col items-center justify-center bg-black text-white overflow-hidden">
       <div className="fixed inset-0 w-full h-full z-0">
@@ -126,6 +147,7 @@ export default function MiningPage() {
         {pendingSpark > 0 && (
           <div className="mb-4 text-md text-purple-300">Pending: <span className="font-bold">+{pendingSpark} SPARK</span></div>
         )}
+        {/* Форма обміну SPARK на USDT видалена */}
         <div className="flex space-x-4 mb-6">
           {!mining && (
             <button

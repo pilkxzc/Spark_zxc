@@ -2,7 +2,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function ProfilePage() {
   const { user, logout, updateProfile } = useAuth();
@@ -20,8 +20,13 @@ export default function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!user && typeof window !== "undefined") {
+      router.push("/");
+    }
+  }, [user, router]);
+
   if (!user) {
-    if (typeof window !== "undefined") router.push("/");
     return <div>Redirecting...</div>;
   }
 

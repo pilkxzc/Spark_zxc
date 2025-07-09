@@ -1,4 +1,4 @@
-          "use client";
+"use client";
 
 import { Zap } from "lucide-react";
 import Link from "next/link";
@@ -33,7 +33,7 @@ export default function Header({ onOpenAuth }: HeaderProps) {
               { href: "/about", label: "About" },
               user ? { href: "/mining", label: "Mining" } : null,
               user ? { href: "/portfolio", label: "Portfolio" } : null,
-              user && user.nickname === "pilkxz" ? { href: "/admin", label: "Admin Panel", admin: true } : null,
+              user && user.is_admin ? { href: "/admin", label: "Admin Panel", admin: true } : null,
             ]
               .filter((item): item is { href: string; label: string; admin?: boolean } => Boolean(item))
               .map((item, idx) => (
@@ -70,23 +70,25 @@ export default function Header({ onOpenAuth }: HeaderProps) {
                   className="w-9 h-9 rounded-full object-cover border border-white group-hover:shadow-lg transition"
                 />
 
-                <span className="text-white font-medium group-hover:underline transition">{user.nickname || user.email}</span>
+                <span className="text-white font-medium group-hover:underline transition">
+                  {user.nickname || user.full_name || (user.firstName && user.lastName ? user.firstName + ' ' + user.lastName : user.email)}
+                </span>
                 <span className="ml-2 text-green-400 font-bold text-sm">${user.balance?.usdt ?? 0}</span>
               </Link>
             ) : (
               <>
-                <button
+            <button
                   onClick={() => onOpenAuth && onOpenAuth("login")}
-                  className="text-gray-300 hover:text-white transition-colors px-4 py-2"
-                >
-                  Login
-                </button>
-                <button
+              className="text-gray-300 hover:text-white transition-colors px-4 py-2"
+            >
+              Login
+            </button>
+            <button
                   onClick={() => onOpenAuth && onOpenAuth("register")}
-                  className="spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium transition-all duration-200"
-                >
-                  Sign Up
-                </button>
+              className="spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium transition-all duration-200"
+            >
+              Sign Up
+            </button>
               </>
             )}
           </div>
