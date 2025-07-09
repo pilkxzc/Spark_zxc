@@ -20,7 +20,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ClientProviders>
           <Header />
-          {children}
+        {children}
         </ClientProviders>
       </body>
     </html>

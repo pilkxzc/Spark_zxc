@@ -4,11 +4,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { coinService, Coin } from "@/lib/coins";
-import { authService, User } from "@/lib/auth";
+import { authService } from "@/lib/auth";
 
 export default function AdminPage() {
   const { user, updateProfile } = useAuth();
-  const isAdmin = user && user.nickname === "pilkxz";
+  const isAdmin = user && user.is_admin;
   const [tab, setTab] = useState<"coins" | "users">("coins");
 
   // Coins state
@@ -18,16 +18,20 @@ export default function AdminPage() {
   const [coinForm, setCoinForm] = useState({ symbol: "", name: "", icon: "", price: "", change: "", description: "", link: "", image: "" });
 
   // Users state
-  const [users, setUsers] = useState<User[]>([]);
-  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [users, setUsers] = useState<any[]>([]);
+  const [editingUser, setEditingUser] = useState<any | null>(null);
   const [userPassword, setUserPassword] = useState("");
-  const [editingBalanceUser, setEditingBalanceUser] = useState<User | null>(null);
+  const [editingBalanceUser, setEditingBalanceUser] = useState<any | null>(null);
   const [balanceForm, setBalanceForm] = useState({ btc: '', eth: '', usdt: '' });
 
   // Load coins and users
   useEffect(() => {
-    setCoins(coinService.getCoins());
-    setUsers(authService.getUsers());
+    coinService.getCoins().then(setCoins);
+    // Отримати всіх користувачів з Supabase
+    (async () => {
+      const { data, error } = await authService.getAllProfiles?.();
+      if (data) setUsers(data);
+    })();
   }, [showCoinModal, editingUser]);
 
   // Coin handlers
@@ -103,7 +107,7 @@ export default function AdminPage() {
     setUserPassword("");
   };
 
-  const openEditBalance = (u: User) => {
+  const openEditBalance = (u: any) => {
     setEditingBalanceUser(u);
     setBalanceForm({
       btc: String(u.balance.btc),
