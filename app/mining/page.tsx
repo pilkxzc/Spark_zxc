@@ -54,7 +54,7 @@ function MiningShapes() {
 
 export default function MiningPage() {
   const { user, updateProfile } = useAuth();
-  const [spark, setSpark] = useState(() => getInitialSpark(user));
+  // Видаляю локальний стан spark, використовую тільки user.balance.spark
   const [mining, setMining] = useState(false);
   const [pendingSpark, setPendingSpark] = useState(0);
   const miningInterval = useRef<NodeJS.Timeout | null>(null);
@@ -84,7 +84,7 @@ export default function MiningPage() {
         setPendingSpark((prev) => {
           const next = +(prev + 0.001).toFixed(3);
           // Оновлюємо баланс у базі (додаємо до поточного балансу SPARK)
-          const newSpark = +(spark + next).toFixed(3);
+          const newSpark = +((user.balance.spark ?? 0) + next).toFixed(3);
           updateProfile({ balance: { ...user.balance, spark: newSpark } });
           return next;
         });
@@ -101,7 +101,7 @@ export default function MiningPage() {
         miningInterval.current = null;
       }
     };
-  }, [mining, user, spark, updateProfile]);
+  }, [mining, user, updateProfile]);
 
   // If user leaves or reloads, pendingSpark is lost
   useEffect(() => {
@@ -136,8 +136,7 @@ export default function MiningPage() {
   };
   const handleCollect = async () => {
     if (!user || pendingSpark === 0) return;
-    const newSpark = +(spark + pendingSpark).toFixed(3);
-    setSpark(newSpark);
+    const newSpark = +((user.balance.spark ?? 0) + pendingSpark).toFixed(3);
     setPendingSpark(0);
     await updateProfile({ balance: { ...user.balance, spark: newSpark } });
     setMining(false);
@@ -165,7 +164,7 @@ export default function MiningPage() {
       </div>
       <div className="relative z-10 flex flex-col items-center justify-center pt-32 pb-16">
         <h1 className="text-4xl font-bold mb-6 tracking-tight">Mining SPARK</h1>
-        <div className="mb-4 text-lg text-gray-300">Your SPARK balance: <span className="text-purple-400 font-bold">{spark}</span></div>
+        <div className="mb-4 text-lg text-gray-300">Your SPARK balance: <span className="text-purple-400 font-bold">{user.balance?.spark ?? 0}</span></div>
         {pendingSpark > 0 && (
           <div className="mb-4 text-md text-purple-300">Pending: <span className="font-bold">+{pendingSpark} SPARK</span></div>
         )}

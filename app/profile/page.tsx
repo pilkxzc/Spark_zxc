@@ -12,15 +12,16 @@ export default function ProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [editMode, setEditMode] = useState(false);
+  // Локальний стан лише для редагування
   const [form, setForm] = useState({
-    firstName: user?.firstName || "",
-    lastName: user?.lastName || "",
-    email: user?.email || "",
-    nickname: user?.nickname || "",
-    bio: user?.bio || "",
-    avatar: user?.avatar || "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    nickname: "",
+    bio: "",
+    avatar: "",
   });
-  const [avatarPreview, setAvatarPreview] = useState(user?.avatar || "");
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -33,10 +34,20 @@ export default function ProfilePage() {
   const [discordLoading, setDiscordLoading] = useState(false);
   const [processedCode, setProcessedCode] = useState<string | null>(null);
 
+  // Скидаємо форму при виході з editMode або при оновленні user
   useEffect(() => {
-    // Не перенаправляємо автоматично, AuthContext сам обробить це
-    // і поверне користувача на цю сторінку після авторизації
-  }, [user, router]);
+    if (editMode && user) {
+      setForm({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        nickname: user.nickname || "",
+        bio: user.bio || "",
+        avatar: user.avatar || "",
+      });
+      setAvatarPreview(user.avatar || "");
+    }
+  }, [editMode, user]);
 
   // Обробка Discord OAuth callback
   useEffect(() => {
@@ -153,7 +164,7 @@ export default function ProfilePage() {
         {/* Аватар + кнопка зміни */}
         <div className="relative group mb-6">
           <img
-            src={avatarPreview || "/default-avatar.png"}
+            src={editMode ? (avatarPreview || "/default-avatar.png") : (user.avatar || "/default-avatar.png")}
             alt="Avatar"
             className="w-32 h-32 rounded-full object-cover border-4 border-purple-500 shadow-lg group-hover:shadow-2xl transition-all duration-200"
           />

@@ -8,7 +8,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 export default function MarketPage() {
   const { user, updateProfile } = useAuth();
   const [mode, setMode] = useState<'buy' | 'sell'>('buy');
-  const [amount, setAmount] = useState("");
+  const [tradeAmount, setTradeAmount] = useState("");
   const [coins, setCoins] = useState<any[]>([]);
   const SPARK_TO_USDT = 1; // 1 SPARK = 1 USDT
   const [showSparkModal, setShowSparkModal] = useState(false);
@@ -17,13 +17,15 @@ export default function MarketPage() {
   const staticCoins = [
     { symbol: "SPARK", name: "Spark", price: 1, change: 0, icon: "⚡" },
     { symbol: "USDT", name: "Tether", price: 1, change: 0, icon: "🟢" },
+    { symbol: "BTC", name: "Bitcoin", price: 65000, change: 0, icon: "🟠" },
+    { symbol: "ETH", name: "Ethereum", price: 3500, change: 0, icon: "🟣" },
   ];
 
   useEffect(() => {
     (async () => {
       const data = await coinService.getCoins();
-      // Фільтруємо, щоб не дублювати SPARK і USDT, якщо вони є у базі
-      const filtered = data.filter((c: any) => c.symbol !== "SPARK" && c.symbol !== "USDT");
+      // Фільтруємо, щоб не дублювати стандартні монети
+      const filtered = data.filter((c: any) => !staticCoins.some(s => s.symbol === c.symbol));
       setCoins([...staticCoins, ...filtered]);
     })();
   }, []);
@@ -34,7 +36,7 @@ export default function MarketPage() {
   }
 
   const handleExchange = async () => {
-    const value = parseFloat(amount);
+    const value = parseFloat(tradeAmount);
     if (!user || isNaN(value) || value <= 0) return;
     if (mode === 'buy') {
       if (user.balance.usdt < value * SPARK_TO_USDT) {
@@ -53,7 +55,7 @@ export default function MarketPage() {
       const newUsdt = +(user.balance.usdt + value * SPARK_TO_USDT).toFixed(2);
       await updateProfile({ balance: { ...user.balance, spark: newSpark, usdt: newUsdt } });
     }
-    setAmount("");
+    setTradeAmount("");
   };
 
   return (
@@ -71,49 +73,68 @@ export default function MarketPage() {
         </div>
         {/* Видалено стару форму купівлі/продажу SPARK */}
         <div className="space-y-4">
-          {coins.map((coin) => (
-            <div
-              key={coin.symbol}
-              className="bg-white/5 rounded-xl p-6 flex items-center justify-between shadow cursor-pointer hover:bg-white/10 transition"
-              onClick={() => {
-                if (coin.symbol !== "SPARK") {
-                  window.location.href = `/market/${coin.symbol.toLowerCase()}`;
-                }
-              }}
-            >
-              <div className="flex items-center space-x-4">
-                {coin.logo_url ? (
-                  <img src={coin.logo_url} alt={coin.symbol} className="w-8 h-8 rounded-full object-cover border inline-block align-middle" />
-                ) : (
-                  <span className="text-3xl">{coin.icon || "🪙"}</span>
-                )}
-                <div>
-                  <div className="text-lg font-bold text-white">{coin.name}</div>
-                  <div className="text-gray-400 text-sm">{coin.symbol}</div>
+          {coins.map((coin) => {
+            // Для стандартних монет coinAmount беремо з user.balance
+            let coinAmount = undefined;
+            if (user && user.balance) {
+              if (coin.symbol === "SPARK") coinAmount = user.balance.spark ?? 0;
+              if (coin.symbol === "USDT") coinAmount = user.balance.usdt ?? 0;
+              if (coin.symbol === "BTC") coinAmount = user.balance.btc ?? 0;
+              if (coin.symbol === "ETH") coinAmount = user.balance.eth ?? 0;
+            }
+            return (
+              <div
+                key={coin.symbol}
+                className="bg-white/5 rounded-xl p-6 flex items-center justify-between shadow cursor-pointer hover:bg-white/10 transition"
+                onClick={() => {
+                  if (coin.symbol === "SPARK") {
+                    setShowSparkModal(true);
+                  } else {
+                    window.location.href = `/market/${coin.symbol.toLowerCase()}`;
+                  }
+                }}
+              >
+                <div className="flex items-center space-x-4">
+                  {coin.logo_url ? (
+                    <img src={coin.logo_url} alt={coin.symbol} className="w-8 h-8 rounded-full object-cover border inline-block align-middle" />
+                  ) : (
+                    <span className="text-3xl">{coin.icon || "🪙"}</span>
+                  )}
+                  <div>
+                    <div className="text-lg font-bold text-white">{coin.name}</div>
+                    <div className="text-gray-400 text-sm">{coin.symbol}</div>
+                  </div>
+                </div>
+                <div className="flex flex-col items-end">
+                  <div className="text-xl font-bold text-white">{coin.price ? `$${coin.price}` : "-"}</div>
+                  <div className={
+                    coin.change > 0
+                      ? "text-green-400 font-bold"
+                      : coin.change < 0
+                      ? "text-red-400 font-bold"
+                      : "text-gray-400 font-bold"
+                  }>
+                    {coin.change > 0 ? "+" : ""}{coin.change ?? 0}%
+                  </div>
+                  {/* Відображення кількості та вартості для стандартних монет */}
+                  {coinAmount !== undefined && (
+                    <>
+                      <div className="text-purple-300 text-sm mt-2">{coinAmount} {coin.symbol}</div>
+                      <div className="text-green-300 text-sm">${(coinAmount * coin.price).toLocaleString()}</div>
+                    </>
+                  )}
+                  {coin.symbol === "SPARK" && (
+                    <button
+                      onClick={e => { e.stopPropagation(); setShowSparkModal(true); }}
+                      className="mt-2 spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium transition-all duration-200"
+                    >
+                      Buy/Sell
+                    </button>
+                  )}
                 </div>
               </div>
-              <div className="flex flex-col items-end">
-                <div className="text-xl font-bold text-white">{coin.price ? `$${coin.price}` : "-"}</div>
-                <div className={
-                  coin.change > 0
-                    ? "text-green-400 font-bold"
-                    : coin.change < 0
-                    ? "text-red-400 font-bold"
-                    : "text-gray-400 font-bold"
-                }>
-                  {coin.change > 0 ? "+" : ""}{coin.change ?? 0}%
-                </div>
-                {coin.symbol === "SPARK" && (
-                  <button
-                    onClick={e => { e.stopPropagation(); setShowSparkModal(true); }}
-                    className="mt-2 spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium transition-all duration-200"
-                  >
-                    Buy/Sell
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         {/* Модальне вікно для обміну SPARK */}
         {showSparkModal && (
@@ -140,15 +161,15 @@ export default function MarketPage() {
                 type="number"
                 min="0"
                 step="0.001"
-                value={amount}
-                onChange={e => setAmount(e.target.value)}
+                value={tradeAmount}
+                onChange={e => setTradeAmount(e.target.value)}
                 className="w-full mb-2 px-3 py-2 rounded bg-black text-white border border-purple-400"
                 placeholder={mode === 'buy' ? 'How much SPARK to buy?' : 'How much SPARK to sell?'}
                 disabled={!user}
               />
               <button
                 onClick={async () => { await handleExchange(); setShowSparkModal(false); }}
-                disabled={!user || !amount}
+                disabled={!user || !tradeAmount}
                 className="spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium transition-all duration-200 disabled:opacity-60"
               >
                 {mode === 'buy' ? 'Buy' : 'Sell'}

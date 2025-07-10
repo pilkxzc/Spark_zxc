@@ -23,6 +23,12 @@ export class AuthService {
         full_name: `${firstName} ${lastName}`,
         avatar_url: '',
         is_admin: false,
+        balance: {
+          spark: 0,
+          usdt: 0,
+          btc: 0,
+          eth: 0,
+        },
       });
     }
     return { success: true, message: 'Реєстрація успішна!', user: data.user };

@@ -93,8 +93,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateProfile = async (updates: any) => {
     if (!user) return { success: false };
     const result = await authService.updateProfile(user.id, updates);
-    if (result.success && result.user) {
-      setUser((prev: any) => ({ ...prev, ...result.user }));
+    if (result.success) {
+      const profile = await authService.getProfile(user.id);
+      setUser((prev: any) => ({ ...prev, ...profile }));
     }
     return result;
   };
