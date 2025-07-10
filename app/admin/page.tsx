@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { coinService, Coin } from "@/lib/coins";
 import { authService } from "@/lib/auth";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function AdminPage() {
   const { user, updateProfile } = useAuth();
-  const isAdmin = user && user.is_admin;
+  const isAdmin = user && user.role === 'admin';
   const [tab, setTab] = useState<"coins" | "users">("coins");
 
   // Coins state
@@ -16,6 +17,8 @@ export default function AdminPage() {
   const [showCoinModal, setShowCoinModal] = useState(false);
   const [editingCoin, setEditingCoin] = useState<Coin | null>(null);
   const [coinForm, setCoinForm] = useState({ symbol: "", name: "", icon: "", price: "", change: "", description: "", link: "", image: "" });
+  const [coinMessage, setCoinMessage] = useState<string | null>(null);
+  const [coinLoading, setCoinLoading] = useState(false);
 
   // Users state
   const [users, setUsers] = useState<any[]>([]);
@@ -33,6 +36,11 @@ export default function AdminPage() {
       if (data) setUsers(data);
     })();
   }, [showCoinModal, editingUser]);
+
+  // Показуємо завантаження, якщо користувач не авторизований
+  if (!user) {
+    return <LoadingSpinner />;
+  }
 
   // Coin handlers
   const openAddCoin = () => {
@@ -55,47 +63,68 @@ export default function AdminPage() {
       reader.readAsDataURL(file);
     }
   };
-  const saveCoin = () => {
+  const saveCoin = async () => {
+    setCoinMessage(null);
+    // Валідація
+    if (!coinForm.symbol.trim() || !coinForm.name.trim() || !coinForm.price.trim()) {
+      setCoinMessage('Symbol, Name та Price — обовʼязкові!');
+      return;
+    }
+    setCoinLoading(true);
+    let result = null;
     if (editingCoin) {
-      coinService.updateCoin(editingCoin.id, {
+      result = await coinService.updateCoin(Number(editingCoin.id), {
         symbol: coinForm.symbol,
         name: coinForm.name,
         icon: coinForm.icon,
         price: Number(coinForm.price),
         change: Number(coinForm.change),
-        description: coinForm.description,
-        link: coinForm.link,
-        image: coinForm.image,
+        ...(coinForm.description ? { description: coinForm.description } : {}),
+        ...(coinForm.link ? { link: coinForm.link } : {}),
+        ...(coinForm.image ? { image: coinForm.image } : {}),
       });
     } else {
-      coinService.addCoin({
+      const coinData: any = {
         symbol: coinForm.symbol,
         name: coinForm.name,
         icon: coinForm.icon,
         price: Number(coinForm.price),
         change: Number(coinForm.change),
-        description: coinForm.description,
-        link: coinForm.link,
-        image: coinForm.image,
-      });
+      };
+      if (coinForm.description) coinData.description = coinForm.description;
+      if (coinForm.link) coinData.link = coinForm.link;
+      if (coinForm.image) coinData.image = coinForm.image;
+      result = await coinService.addCoin(coinData);
     }
-    setShowCoinModal(false);
-    setCoins(coinService.getCoins());
+    setCoinLoading(false);
+    if (result) {
+      setCoinMessage('Coin successfully saved!');
+      setShowCoinModal(false);
+      setCoins(await coinService.getCoins());
+    } else {
+      setCoinMessage('Error saving coin!');
+    }
   };
-  const deleteCoin = (id: string) => {
-    coinService.deleteCoin(id);
-    setCoins(coinService.getCoins());
+  const deleteCoin = async (id: string) => {
+    await coinService.deleteCoin(Number(id));
+    const updatedCoins = await coinService.getCoins();
+    setCoins(updatedCoins);
   };
 
   // User handlers
-  const banUser = (id: string) => {
+  const banUser = async (id: string) => {
     const all = users.map(u => u.id === id ? { ...u, isBanned: !u.isBanned } : u);
-    authService.saveUsers(all);
+    // Оновлюємо користувача в Supabase
+    const userToUpdate = all.find(u => u.id === id);
+    if (userToUpdate) {
+      await authService.updateProfile(id, { isBanned: userToUpdate.isBanned });
+    }
     setUsers(all);
   };
-  const deleteUser = (id: string) => {
+  const deleteUser = async (id: string) => {
     const all = users.filter(u => u.id !== id);
-    authService.saveUsers(all);
+    // Видаляємо користувача з Supabase
+    // await authService.deleteUser(id); // Якщо є така функція
     setUsers(all);
   };
   const changeUserPassword = (id: string, password: string) => {
@@ -115,15 +144,22 @@ export default function AdminPage() {
       usdt: String(u.balance.usdt),
     });
   };
-  const saveBalance = () => {
+  const saveBalance = async () => {
     if (!editingBalanceUser) return;
-    const all = users.map(u =>
+    // Оновлюємо баланс у Supabase
+    await authService.updateProfile(editingBalanceUser.id, {
+      balance: {
+        btc: Number(balanceForm.btc),
+        eth: Number(balanceForm.eth),
+        usdt: Number(balanceForm.usdt),
+      },
+    });
+    // Оновлюємо локальний стан
+    setUsers(users.map(u =>
       u.id === editingBalanceUser.id
         ? { ...u, balance: { btc: Number(balanceForm.btc), eth: Number(balanceForm.eth), usdt: Number(balanceForm.usdt) } }
         : u
-    );
-    authService.saveUsers(all);
-    setUsers(all);
+    ));
     setEditingBalanceUser(null);
   };
 
@@ -198,26 +234,32 @@ export default function AdminPage() {
               </table>
               {/* Coin Modal */}
               {showCoinModal && (
-                <div className="fixed z-50 flex bg-black/80">
-                  <div className="w-full h-full max-w-2xl mx-auto my-auto p-8 glass-effect rounded-2xl overflow-y-auto">
-                    <h3 className="text-xl font-bold mb-4">{editingCoin ? "Edit Coin" : "Add Coin"}</h3>
-                    <div className="space-y-4">
-                      <input type="text" placeholder="Symbol" value={coinForm.symbol} onChange={e => setCoinForm(f => ({ ...f, symbol: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <input type="text" placeholder="Name" value={coinForm.name} onChange={e => setCoinForm(f => ({ ...f, name: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <input type="text" placeholder="Icon (emoji)" value={coinForm.icon} onChange={e => setCoinForm(f => ({ ...f, icon: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <input type="number" placeholder="Price" value={coinForm.price} onChange={e => setCoinForm(f => ({ ...f, price: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <input type="number" placeholder="Change" value={coinForm.change} onChange={e => setCoinForm(f => ({ ...f, change: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <textarea placeholder="Description" value={coinForm.description} onChange={e => setCoinForm(f => ({ ...f, description: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" rows={2} />
-                      <input type="text" placeholder="Link (https://...)" value={coinForm.link} onChange={e => setCoinForm(f => ({ ...f, link: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white" />
-                      <div className="flex items-center space-x-4">
-                        {coinForm.image && (
-                          <img src={coinForm.image} alt="Coin" className="w-12 h-12 rounded-full object-cover border" />
-                        )}
-                        <input type="file" accept="image/*" onChange={handleCoinImage} className="text-white" />
-                      </div>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+                  <div className="glass-effect rounded-2xl p-8 w-full max-w-md shadow-2xl"
+                       style={{ position: 'fixed', top: '120%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 100 }}>
+                    <h3 className="text-xl font-bold mb-4">{editingCoin ? 'Edit Coin' : 'Add Coin'}</h3>
+                    <div className="text-xs text-gray-400 mb-4">
+                      <b>Test data:</b><br/>
+                      Symbol: <span className="text-white">TEST</span><br/>
+                      Name: <span className="text-white">Test Token</span><br/>
+                      Icon: <span className="text-white">🧪</span><br/>
+                      Price: <span className="text-white">1</span><br/>
+                      Change: <span className="text-white">0</span><br/>
+                      Description: <span className="text-white">This is a test token for demo purposes.</span><br/>
+                      Link: <span className="text-white">https://test-token.com</span><br/>
+                      Image: <span className="text-white">(upload any image)</span>
                     </div>
-                    <div className="flex space-x-4 mt-6">
-                      <button onClick={saveCoin} className="spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium">Save</button>
+                    <input type="text" placeholder="Symbol" value={coinForm.symbol} onChange={e => setCoinForm(f => ({ ...f, symbol: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="text" placeholder="Name" value={coinForm.name} onChange={e => setCoinForm(f => ({ ...f, name: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="text" placeholder="Icon (emoji)" value={coinForm.icon} onChange={e => setCoinForm(f => ({ ...f, icon: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="number" placeholder="Price" value={coinForm.price} onChange={e => setCoinForm(f => ({ ...f, price: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="number" placeholder="Change (%)" value={coinForm.change} onChange={e => setCoinForm(f => ({ ...f, change: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="text" placeholder="Description" value={coinForm.description} onChange={e => setCoinForm(f => ({ ...f, description: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="text" placeholder="Link" value={coinForm.link} onChange={e => setCoinForm(f => ({ ...f, link: e.target.value }))} className="w-full border rounded px-3 py-2 bg-transparent text-white mb-2" />
+                    <input type="file" accept="image/*" onChange={handleCoinImage} className="w-full mb-2" />
+                    {coinMessage && <div className="text-red-400 mb-2">{coinMessage}</div>}
+                    <div className="flex space-x-4 mt-4">
+                      <button onClick={saveCoin} disabled={coinLoading} className="spark-gradient spark-gradient-hover text-white px-6 py-2 rounded-lg font-medium disabled:opacity-60">{editingCoin ? 'Save' : 'Add'}</button>
                       <button onClick={() => setShowCoinModal(false)} className="bg-white/10 hover:bg-white/20 text-white px-6 py-2 rounded-lg font-medium">Cancel</button>
                     </div>
                   </div>

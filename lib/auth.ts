@@ -1,4 +1,6 @@
 import { supabase } from './supabaseClient';
+import { authenticator } from 'otplib';
+import QRCode from 'qrcode';
 
 export class AuthService {
   // Реєстрація користувача через Supabase Auth
@@ -52,8 +54,13 @@ export class AuthService {
 
   // Оновити профіль
   async updateProfile(userId: string, updates: any) {
+    console.log('[updateProfile] userId:', userId, 'updates:', updates);
     const { data, error } = await supabase.from('profiles').update(updates).eq('id', userId).select().single();
-    if (error) return { success: false, message: error.message };
+    if (error) {
+      console.error('[updateProfile] error:', error);
+      return { success: false, message: error.message };
+    }
+    console.log('[updateProfile] result:', data);
     return { success: true, user: data };
   }
 
@@ -61,6 +68,29 @@ export class AuthService {
   async getAllProfiles() {
     const { data, error } = await supabase.from('profiles').select('*');
     return { data, error };
+  }
+
+  // Згенерувати секрет і otpauth url для Google Authenticator
+  async generate2FASecret(userId: string) {
+    const secret = authenticator.generateSecret();
+    const otpauth = authenticator.keyuri(userId, 'Spark Exchange', secret);
+    const qr = await QRCode.toDataURL(otpauth);
+    return { secret, otpauth, qr };
+  }
+
+  // Увімкнути 2FA (зберегти секрет у профілі)
+  async enable2FA(userId: string, secret: string) {
+    const { error } = await supabase.from('profiles').update({ twofa_secret: secret }).eq('id', userId);
+    if (error) return { success: false, message: error.message };
+    return { success: true };
+  }
+
+  // Перевірити 2FA код
+  async verify2FACode(userId: string, code: string) {
+    const { data, error } = await supabase.from('profiles').select('twofa_secret').eq('id', userId).single();
+    if (error || !data?.twofa_secret) return { success: false, message: '2FA не налаштовано' };
+    const valid = authenticator.check(code, data.twofa_secret);
+    return { success: valid };
   }
 }
 

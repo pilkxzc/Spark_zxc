@@ -1,21 +1,37 @@
 "use client";
 import Header from "@/components/Header";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
-
-const demoCoins = [
-  { symbol: "BTC", name: "Bitcoin", price: 67000, change: 2.1, icon: "🟠" },
-  { symbol: "ETH", name: "Ethereum", price: 3500, change: -1.3, icon: "🟣" },
-  { symbol: "USDT", name: "Tether", price: 1, change: 0.0, icon: "🟢" },
-  { symbol: "SPARK", name: "Spark", price: 1, change: 0.0, icon: "⚡" }, // Додаємо SPARK
-];
+import { useEffect, useState } from "react";
+import { coinService } from "@/lib/coins";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function MarketPage() {
   const { user, updateProfile } = useAuth();
   const [mode, setMode] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState("");
+  const [coins, setCoins] = useState<any[]>([]);
   const SPARK_TO_USDT = 1; // 1 SPARK = 1 USDT
   const [showSparkModal, setShowSparkModal] = useState(false);
+
+  // Статичні монети, які завжди мають бути у маркеті
+  const staticCoins = [
+    { symbol: "SPARK", name: "Spark", price: 1, change: 0, icon: "⚡" },
+    { symbol: "USDT", name: "Tether", price: 1, change: 0, icon: "🟢" },
+  ];
+
+  useEffect(() => {
+    (async () => {
+      const data = await coinService.getCoins();
+      // Фільтруємо, щоб не дублювати SPARK і USDT, якщо вони є у базі
+      const filtered = data.filter((c: any) => c.symbol !== "SPARK" && c.symbol !== "USDT");
+      setCoins([...staticCoins, ...filtered]);
+    })();
+  }, []);
+
+  // Показуємо завантаження, якщо користувач не авторизований
+  if (!user) {
+    return <LoadingSpinner />;
+  }
 
   const handleExchange = async () => {
     const value = parseFloat(amount);
@@ -55,7 +71,7 @@ export default function MarketPage() {
         </div>
         {/* Видалено стару форму купівлі/продажу SPARK */}
         <div className="space-y-4">
-          {demoCoins.map((coin) => (
+          {coins.map((coin) => (
             <div
               key={coin.symbol}
               className="bg-white/5 rounded-xl p-6 flex items-center justify-between shadow cursor-pointer hover:bg-white/10 transition"
@@ -66,14 +82,18 @@ export default function MarketPage() {
               }}
             >
               <div className="flex items-center space-x-4">
-                <span className="text-3xl">{coin.icon}</span>
+                {coin.logo_url ? (
+                  <img src={coin.logo_url} alt={coin.symbol} className="w-8 h-8 rounded-full object-cover border inline-block align-middle" />
+                ) : (
+                  <span className="text-3xl">{coin.icon || "🪙"}</span>
+                )}
                 <div>
                   <div className="text-lg font-bold text-white">{coin.name}</div>
                   <div className="text-gray-400 text-sm">{coin.symbol}</div>
                 </div>
               </div>
               <div className="flex flex-col items-end">
-                <div className="text-xl font-bold text-white">${coin.price.toLocaleString()}</div>
+                <div className="text-xl font-bold text-white">{coin.price ? `$${coin.price}` : "-"}</div>
                 <div className={
                   coin.change > 0
                     ? "text-green-400 font-bold"
@@ -81,7 +101,7 @@ export default function MarketPage() {
                     ? "text-red-400 font-bold"
                     : "text-gray-400 font-bold"
                 }>
-                  {coin.change > 0 ? "+" : ""}{coin.change}%
+                  {coin.change > 0 ? "+" : ""}{coin.change ?? 0}%
                 </div>
                 {coin.symbol === "SPARK" && (
                   <button

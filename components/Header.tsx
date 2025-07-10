@@ -33,7 +33,8 @@ export default function Header({ onOpenAuth }: HeaderProps) {
               { href: "/about", label: "About" },
               user ? { href: "/mining", label: "Mining" } : null,
               user ? { href: "/portfolio", label: "Portfolio" } : null,
-              user && user.is_admin ? { href: "/admin", label: "Admin Panel", admin: true } : null,
+              user ? { href: "/deposit", label: "Deposit" } : null,
+              user && user.role === 'admin' ? { href: "/admin", label: "Admin Panel", admin: true } : null,
             ]
               .filter((item): item is { href: string; label: string; admin?: boolean } => Boolean(item))
               .map((item, idx) => (

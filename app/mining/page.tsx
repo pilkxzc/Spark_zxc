@@ -1,11 +1,12 @@
 "use client";
 import { useAuth } from "@/contexts/AuthContext";
-import { User } from "@/lib/auth";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Float, SoftShadows } from "@react-three/drei";
 import { useState, useEffect, useRef } from "react";
+import { authService } from "@/lib/auth";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
-function getInitialSpark(user: User | null) {
+function getInitialSpark(user: any) {
   if (user && user.balance && typeof user.balance.spark === "number") return user.balance.spark;
   return 0;
 }
@@ -58,7 +59,23 @@ export default function MiningPage() {
   const [pendingSpark, setPendingSpark] = useState(0);
   const miningInterval = useRef<NodeJS.Timeout | null>(null);
   const [exchangeAmount, setExchangeAmount] = useState("");
+  const [leaders, setLeaders] = useState<any[]>([]);
   const SPARK_TO_USDT = 1; // 1 SPARK = 1 USDT
+
+  // Лідерборд: отримати топ-10 користувачів за SPARK
+  useEffect(() => {
+    async function fetchLeaders() {
+      const { data } = await authService.getAllProfiles();
+      if (data) {
+        const sorted = [...data]
+          .filter(u => u.balance && typeof u.balance.spark === 'number')
+          .sort((a, b) => b.balance.spark - a.balance.spark)
+          .slice(0, 10);
+        setLeaders(sorted);
+      }
+    }
+    fetchLeaders();
+  }, [user]);
 
   // Start mining: increment pendingSpark every second
   useEffect(() => {
@@ -104,6 +121,11 @@ export default function MiningPage() {
       setPendingSpark(0);
     }
   }, [user]);
+
+  // Показуємо завантаження, якщо користувач не авторизований
+  if (!user) {
+    return <LoadingSpinner />;
+  }
 
   const handleStart = () => {
     setMining(true);
@@ -180,6 +202,30 @@ export default function MiningPage() {
           If you leave or reload the page without collecting, pending tokens will be <span className="text-red-400 font-semibold">lost</span> (burned).
         </div>
         {!user && <div className="mt-6 text-red-400">Login to start mining!</div>}
+      </div>
+      {/* Лідерборд */}
+      <div className="relative z-10 w-full max-w-xl mx-auto mt-8">
+        <h2 className="text-2xl font-bold mb-4 text-center text-purple-400">SPARK Leaderboard</h2>
+        <div className="bg-white/10 rounded-xl p-6 shadow-lg">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="text-purple-300">
+                <th className="py-2 px-4">#</th>
+                <th className="py-2 px-4">User</th>
+                <th className="py-2 px-4">SPARK</th>
+              </tr>
+            </thead>
+            <tbody>
+              {leaders.map((u, i) => (
+                <tr key={u.id} className={"border-b border-white/10 " + (user && u.id === user.id ? "bg-purple-900/30" : "") }>
+                  <td className="py-2 px-4 font-bold">{i + 1}</td>
+                  <td className="py-2 px-4">{u.nickname || u.full_name || u.email}</td>
+                  <td className="py-2 px-4 text-purple-300 font-mono font-bold">{u.balance.spark}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );
