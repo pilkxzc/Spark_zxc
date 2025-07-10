@@ -1,64 +1,85 @@
 # Spark — Modern Crypto Exchange
 
-Spark is a modern cryptocurrency exchange platform built with Next.js, Tailwind CSS, Supabase, and react-three-fiber. It provides a seamless trading experience, advanced security, and a beautiful UI.  
-**Version:** v3 (Stable OAuth, UX improvements, protected pages, Deposit, Portfolio, Mining, Market, Admin)
+Spark is a modern, full-featured cryptocurrency exchange platform built with Next.js, Tailwind CSS, Supabase, and react-three-fiber. It offers a seamless trading experience, advanced security, and a beautiful, responsive UI. 
+
+**Current Version:** v3 (Stable OAuth, UX improvements, protected pages, Deposit, Portfolio, Mining, Market, Admin, bugfixes for real-time balance updates)
 
 ---
 
-### ✨ Features
+## ✨ Features
 
-- **Authentication & Roles:**  
-  Secure registration, login, and role-based access (user/admin).  
-- **OAuth Integration:**  
-  Discord account linking via OAuth2 with robust error handling and token management.
-- **2FA:**  
-  Two-factor authentication for enhanced account security.
-- **Profile Management:**  
-  Edit profile, upload avatar, view referral link, connect Discord.
-- **Market:**  
-  View all available coins, real-time prices, and changes.  
-- **Trading:**  
-  Live TradingView charts, instant buy/sell, multiple timeframes.
-- **Portfolio:**  
-  See all your balances, total portfolio value, and coin breakdown.
-- **Deposit:**  
-  Deposit any supported currency via card, crypto wallet, or other methods.
-- **Mining:**  
-  Gamified mining of SPARK token with leaderboard.
-- **Admin Panel:**  
-  Manage users, coins, balances, ban users, edit coins, and more.
-- **Referral System:**  
-  Unique referral links for user growth.
-- **Loading & UX:**  
-  Unified loading spinner, smooth navigation, and page state preservation after reload.
-- **Security:**  
-  Protected routes, session management, and prevention of OAuth code reuse.
+- **Authentication & Roles:**
+  - Secure registration, login, and role-based access (user/admin)
+  - Session management, protected routes, and 2FA
+- **OAuth Integration:**
+  - Discord account linking via OAuth2 with robust error handling and token management
+- **Profile Management:**
+  - Edit profile, upload avatar, view referral link, connect Discord
+  - Real-time balance and avatar updates from Supabase
+- **Market:**
+  - View all available coins (SPARK, USDT, BTC, ETH, and admin-created tokens)
+  - Real-time prices, changes, and instant buy/sell
+  - Modal trading for SPARK, dedicated pages for all coins
+- **Trading:**
+  - Live TradingView charts, instant buy/sell, multiple timeframes
+- **Portfolio:**
+  - See all your balances, total portfolio value, and coin breakdown
+  - Balances always synced with Supabase
+- **Deposit:**
+  - Deposit any supported currency via card, crypto wallet, or other methods
+- **Mining:**
+  - Gamified mining of SPARK token with leaderboard
+  - Real-time balance update after mining
+- **Admin Panel:**
+  - Manage users, coins, balances, ban users, edit coins, and more
+  - Edit user balances and coin info directly
+- **Referral System:**
+  - Unique referral links for user growth
+- **Loading & UX:**
+  - Unified loading spinner, smooth navigation, and page state preservation after reload
+- **Security:**
+  - Protected routes, session management, and prevention of OAuth code reuse
+  - 2FA for enhanced account security
+- **Bugfixes:**
+  - Real-time balance and profile updates after any operation (market, mining, deposit)
+  - No local state for balances — always from Supabase
 
 ---
 
-### 🛠️ Stack
+## 🛠️ Stack
 
 - **Frontend:** Next.js 13+, React, Tailwind CSS, react-three-fiber, TradingView widgets
 - **Backend:** Supabase (Postgres, Auth, Storage)
 - **OAuth:** Discord
-- **Other:** Zustand, Lucide, React Icons
+- **State:** React Context API, Zustand
+- **Other:** Lucide, React Icons
 
 ---
 
-### 🚀 Quick Start
+## 🚀 Quick Start
 
-1. Clone the repo:  
-   `git clone https://github.com/gerberaa/Spark_zxc.git`
-2. Install dependencies:  
-   `npm install`
-3. Configure environment variables (see `.env.example`)
-4. Run locally:  
-   `npm run dev`
-5. Deploy to Vercel or your favorite platform!
+1. **Clone the repo:**
+   ```bash
+   git clone https://github.com/gerberaa/Spark_zxc.git
+   cd Spark_zxc
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Configure environment variables:**
+   - Copy `.env.example` to `.env.local` and fill in your Supabase keys and other secrets
+4. **Run locally:**
+   ```bash
+   npm run dev
+   ```
+5. **Deploy:**
+   - Deploy to Vercel, Netlify, or your favorite platform
+   - Set all required environment variables in your deployment settings
 
 ---
 
-### 📂 Project Structure
+## 📂 Project Structure
 
 - `app/` — Next.js app routes (pages, API, layouts)
 - `components/` — UI components (Header, Modals, Spinners, etc.)
@@ -69,7 +90,7 @@ Spark is a modern cryptocurrency exchange platform built with Next.js, Tailwind 
 
 ---
 
-### 📝 Changelog (v3)
+## 📝 Changelog (v3)
 
 - Fixed OAuth Discord integration (no more 401/400/500 errors)
 - Prevented double code usage in OAuth
@@ -79,14 +100,62 @@ Spark is a modern cryptocurrency exchange platform built with Next.js, Tailwind 
 - Unified loading spinner for all protected pages
 - Admin panel improvements (user/coin management)
 - Refactored AuthContext for stable navigation
-- Bugfixes and UI/UX polish
+- **Bugfix:** Real-time balance/profile update after any operation (market, mining, deposit)
+- **Bugfix:** No local state for balances — always from Supabase
+- UI/UX polish
 
 ---
 
-### 📧 Contacts
+## 🧑‍💻 For Developers
 
-- [Discord](https://discord.gg/your-link)
-- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues)
+- **TypeScript** throughout the codebase
+- **ESLint** and **Prettier** for code quality
+- **Atomic components** and modern React patterns
+- **API routes** for backend logic (Next.js API, Supabase)
+- **Easy to extend:** Add new coins, features, or integrations
+- **Testing:** (Add your preferred testing framework)
+
+---
+
+## 🛡️ Security & Best Practices
+
+- All sensitive data is stored in Supabase (no local storage for balances)
+- OAuth tokens are handled securely
+- 2FA and Discord linking for extra security
+- Protected routes and session checks everywhere
+- No sensitive data in the frontend code
+
+---
+
+## 🏗️ Deployment
+
+- **Vercel:** Recommended for Next.js
+- **Netlify, Render, Railway:** Also supported
+- **Supabase:** Free tier is enough for MVP, but upgrade for production
+- **Environment variables:** Set all Supabase keys, Discord OAuth, etc.
+
+---
+
+## 🐞 Bug Reporting & Support
+
+- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues) — for bugs, feature requests, and questions
+- [Discord](https://discord.gg/your-link) — for community support
+
+---
+
+## ❓ FAQ
+
+**Q: Why is my balance not updating after trading/mining?**
+A: All balances are now always fetched from Supabase after any operation. If you still see issues, try reloading or check your Supabase data.
+
+**Q: How do I add a new coin?**
+A: Use the Admin Panel to add/edit coins. They will appear in the market automatically.
+
+**Q: How do I reset my password or enable 2FA?**
+A: Go to your profile page for all security settings.
+
+**Q: Can I use my own Supabase instance?**
+A: Yes! Just set your Supabase keys in `.env.local`.
 
 ---
 
@@ -94,90 +163,57 @@ Spark is a modern cryptocurrency exchange platform built with Next.js, Tailwind 
 
 # Spark — Сучасна Криптобіржа
 
-Spark — це сучасна платформа для обміну криптовалют, створена на Next.js, Tailwind CSS, Supabase та react-three-fiber. Вона забезпечує зручний трейдинг, розширену безпеку та стильний інтерфейс.  
-**Версія:** v3 (Стабільний OAuth, покращення UX, захист сторінок, Deposit, Portfolio, Mining, Market, Admin)
+Spark — це сучасна платформа для обміну криптовалют, створена на Next.js, Tailwind CSS, Supabase та react-three-fiber. Вона забезпечує зручний трейдинг, розширену безпеку та стильний інтерфейс.
+
+**Версія:** v3 (Стабільний OAuth, покращення UX, захист сторінок, Deposit, Portfolio, Mining, Market, Admin, багфікси для балансу)
 
 ---
 
-### ✨ Можливості
+### Можливості
 
-- **Аутентифікація та ролі:**  
-  Безпечна реєстрація, вхід, розмежування доступу (користувач/адмін).
-- **OAuth-інтеграція:**  
-  Привʼязка Discord через OAuth2 з обробкою помилок і захистом токенів.
-- **2FA:**  
-  Двофакторна автентифікація для підвищення безпеки.
-- **Профіль:**  
-  Редагування профілю, аватар, реферальне посилання, підключення Discord.
-- **Маркет:**  
-  Перегляд усіх монет, актуальні ціни, зміни.
-- **Трейдинг:**  
-  Живі графіки TradingView, миттєва купівля/продаж, різні таймфрейми.
-- **Портфоліо:**  
-  Баланси по всіх монетах, загальна вартість портфеля.
-- **Депозит:**  
-  Поповнення будь-якої валюти (картка, криптогаманець, інше).
-- **Майнінг:**  
-  Гейміфікований майнінг SPARK з лідербордом.
-- **Адмін-панель:**  
-  Управління користувачами, монетами, балансами, бан користувачів, редагування монет.
-- **Реферальна система:**  
-  Унікальні реферальні посилання для залучення користувачів.
-- **Завантаження та UX:**  
-  Єдиний спінер, плавна навігація, збереження сторінки після оновлення.
-- **Безпека:**  
-  Захищені сторінки, керування сесіями, захист від повторного використання OAuth-коду.
+- Аутентифікація, ролі, 2FA, Discord OAuth
+- Профіль, аватар, реферальна система
+- Маркет (SPARK, USDT, BTC, ETH, додані токени)
+- Портфоліо, депозити, майнінг, трейдинг
+- Адмін-панель (керування користувачами, монетами, балансами)
+- Баланс завжди з бази, без локального кешу
+- Миттєве оновлення балансу після будь-якої операції
+- Захищені сторінки, сесії, безпечний бекенд
 
 ---
 
-### 🛠️ Технології
+### Швидкий старт
 
-- **Фронтенд:** Next.js 13+, React, Tailwind CSS, react-three-fiber, TradingView widgets
-- **Бекенд:** Supabase (Postgres, Auth, Storage)
-- **OAuth:** Discord
-- **Інше:** Zustand, Lucide, React Icons
-
----
-
-### 🚀 Швидкий старт
-
-1. Клонувати репозиторій:  
-   `git clone https://github.com/gerberaa/Spark_zxc.git`
-2. Встановити залежності:  
-   `npm install`
-3. Налаштувати змінні середовища (див. `.env.example`)
-4. Запустити локально:  
-   `npm run dev`
-5. Деплой на Vercel або іншу платформу!
+1. Клонувати репозиторій:
+   ```bash
+   git clone https://github.com/gerberaa/Spark_zxc.git
+   cd Spark_zxc
+   ```
+2. Встановити залежності:
+   ```bash
+   npm install
+   ```
+3. Налаштувати змінні середовища (`.env.local`)
+4. Запустити локально:
+   ```bash
+   npm run dev
+   ```
+5. Деплой на Vercel або іншу платформу
 
 ---
 
-### 📂 Структура проєкту
+### Контакти
 
-- `app/` — маршрути Next.js (сторінки, API, layout)
-- `components/` — UI-компоненти (Header, модальні, спінери тощо)
-- `contexts/` — React Context (Auth тощо)
-- `lib/` — API та сервісна логіка (auth, coins)
-- `public/` — Статичні ресурси (зображення, іконки)
-- `README.md` — цей файл
-
----
-
-### 📝 Зміни (v3)
-
-- Виправлено інтеграцію OAuth Discord (більше немає 401/400/500)
-- Захист від повторного використання коду OAuth
-- Додано 2FA та Discord у профіль
-- Покращено захист сторінок і UX при оновленні
-- Додано сторінку Deposit з мультивалютною підтримкою
-- Єдиний спінер для всіх захищених сторінок
-- Покращення адмін-панелі (керування користувачами/монетами)
-- Рефакторинг AuthContext для стабільної навігації
-- Багфікси та UI/UX полірування
-
----
-
-### 📧 Контакти
-
+- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues)
 - [Discord](https://discord.gg/your-link)
-- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues) 
+
+---
+
+### Автори та підтримка
+
+- [gerberaa](https://github.com/gerberaa) — автор та мейнтейнер
+- Всі, хто допомагав з тестуванням, багфіксами та ідеями!
+
+---
+
+**Завжди актуальна документація та підтримка — у цьому README та на Discord!** 
