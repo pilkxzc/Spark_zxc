@@ -2,7 +2,8 @@
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { coinService } from "@/lib/coins";
 
 const demoCoins = [
   {
@@ -59,11 +60,37 @@ export default function CoinMarketPage() {
   const { symbol } = useParams();
   const router = useRouter();
   const { user, updateProfile } = useAuth();
-  const coin = demoCoins.find(c => c.symbol.toLowerCase() === String(symbol).toLowerCase());
+  const [coin, setCoin] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState("");
   const [success, setSuccess] = useState("");
   const SPARK_TO_USDT = 1;
+
+  useEffect(() => {
+    const s = String(symbol).toUpperCase();
+    const demo = demoCoins.find(c => c.symbol.toUpperCase() === s);
+    if (demo) {
+      setCoin(demo);
+      setLoading(false);
+    } else {
+      (async () => {
+        const coins = await coinService.getCoins();
+        const found = coins.find((c: any) => c.symbol.toUpperCase() === s);
+        setCoin(found || null);
+        setLoading(false);
+      })();
+    }
+  }, [symbol]);
+
+  if (loading) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <Header />
+        <div className="text-white text-xl">Loading...</div>
+      </main>
+    );
+  }
 
   if (!coin) {
     return (
@@ -90,21 +117,23 @@ export default function CoinMarketPage() {
     setSuccess("");
     if (isSpark) {
       if (mode === 'buy') {
-        if (user.balance.usdt < value * SPARK_TO_USDT) {
+        console.log('[SPARK BUY] before:', user.balance);
+        if ((user.balance.usdt ?? 0) < value * SPARK_TO_USDT) {
           alert("Not enough USDT to buy!");
           return;
         }
-        const newSpark = +(user.balance.spark + value).toFixed(3);
-        const newUsdt = +(user.balance.usdt - value * SPARK_TO_USDT).toFixed(2);
+        const newSpark = +((user.balance.spark ?? 0) + value).toFixed(3);
+        const newUsdt = +((user.balance.usdt ?? 0) - value * SPARK_TO_USDT).toFixed(2);
+        console.log('[SPARK BUY] after:', { ...user.balance, spark: newSpark, usdt: newUsdt });
         await updateProfile({ balance: { ...user.balance, spark: newSpark, usdt: newUsdt } });
         setSuccess(`You bought ${value} SPARK!`);
       } else {
-        if (user.balance.spark < value) {
+        if ((user.balance.spark ?? 0) < value) {
           alert("Not enough SPARK to sell!");
           return;
         }
-        const newSpark = +(user.balance.spark - value).toFixed(3);
-        const newUsdt = +(user.balance.usdt + value * SPARK_TO_USDT).toFixed(2);
+        const newSpark = +((user.balance.spark ?? 0) - value).toFixed(3);
+        const newUsdt = +((user.balance.usdt ?? 0) + value * SPARK_TO_USDT).toFixed(2);
         await updateProfile({ balance: { ...user.balance, spark: newSpark, usdt: newUsdt } });
         setSuccess(`You sold ${value} SPARK!`);
       }

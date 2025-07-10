@@ -1,6 +1,8 @@
 "use client";
 import Header from "@/components/Header";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 const coins = [
   { symbol: "BTCUSDT", name: "Bitcoin", icon: "🟠" },
@@ -16,9 +18,15 @@ const timeframes = [
 ];
 
 export default function TradingPage() {
+  const { user } = useAuth();
   const [selectedCoin, setSelectedCoin] = useState(coins[0].symbol);
   const [selectedTf, setSelectedTf] = useState(timeframes[2].value);
   const [amount, setAmount] = useState("");
+
+  // Показуємо завантаження, якщо користувач не авторизований
+  if (!user) {
+    return <LoadingSpinner />;
+  }
 
   const selectedCoinObj = coins.find((c) => c.symbol === selectedCoin);
 
