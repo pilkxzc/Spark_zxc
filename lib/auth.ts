@@ -1,102 +1,66 @@
-import { supabase } from './supabaseClient';
-import { authenticator } from 'otplib';
-import QRCode from 'qrcode';
-
+// Переписаний AuthService для роботи з локальними API (SQLite)
 export class AuthService {
-  // Реєстрація користувача через Supabase Auth
-  async register({ email, password, firstName, lastName }: { email: string; password: string; firstName: string; lastName: string; }) {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: `${firstName} ${lastName}`,
-        },
-      },
+  async register({ email, password, nickname }: { email: string; password: string; nickname?: string }) {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, nickname }),
     });
-    if (error) return { success: false, message: error.message };
-    // Додаємо профіль у таблицю profiles
-    if (data.user) {
-      await supabase.from('profiles').upsert({
-        id: data.user.id,
-        email,
-        full_name: `${firstName} ${lastName}`,
-        avatar_url: '',
-        is_admin: false,
-        balance: {
-          spark: 0,
-          usdt: 0,
-          btc: 0,
-          eth: 0,
-        },
-      });
-    }
-    return { success: true, message: 'Реєстрація успішна!', user: data.user };
+    return await res.json();
   }
 
-  // Логін через Supabase Auth
   async login(email: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { success: false, message: error.message };
-    return { success: true, message: 'Успішний вхід!', user: data.user };
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    return await res.json();
   }
 
-  // Вихід
   async logout() {
-    await supabase.auth.signOut();
-  }
-
-  // Отримати поточного користувача
-  getCurrentUser() {
-    return supabase.auth.getUser().then(({ data }) => data.user || null);
-  }
-
-  // Отримати профіль користувача
-  async getProfile(userId: string) {
-    const { data, error } = await supabase.from('profiles').select('*').eq('id', userId).single();
-    if (error) return null;
-    return data;
-  }
-
-  // Оновити профіль
-  async updateProfile(userId: string, updates: any) {
-    console.log('[updateProfile] userId:', userId, 'updates:', updates);
-    const { data, error } = await supabase.from('profiles').update(updates).eq('id', userId).select().single();
-    if (error) {
-      console.error('[updateProfile] error:', error);
-      return { success: false, message: error.message };
-    }
-    console.log('[updateProfile] result:', data);
-    return { success: true, user: data };
-  }
-
-  // Отримати всі профілі користувачів (для адмінки)
-  async getAllProfiles() {
-    const { data, error } = await supabase.from('profiles').select('*');
-    return { data, error };
-  }
-
-  // Згенерувати секрет і otpauth url для Google Authenticator
-  async generate2FASecret(userId: string) {
-    const secret = authenticator.generateSecret();
-    const otpauth = authenticator.keyuri(userId, 'Spark Exchange', secret);
-    const qr = await QRCode.toDataURL(otpauth);
-    return { secret, otpauth, qr };
-  }
-
-  // Увімкнути 2FA (зберегти секрет у профілі)
-  async enable2FA(userId: string, secret: string) {
-    const { error } = await supabase.from('profiles').update({ twofa_secret: secret }).eq('id', userId);
-    if (error) return { success: false, message: error.message };
+    // Для локальної БД просто видаляємо користувача з контексту (реалізується у AuthContext)
     return { success: true };
   }
 
-  // Перевірити 2FA код
-  async verify2FACode(userId: string, code: string) {
-    const { data, error } = await supabase.from('profiles').select('twofa_secret').eq('id', userId).single();
-    if (error || !data?.twofa_secret) return { success: false, message: '2FA не налаштовано' };
-    const valid = authenticator.check(code, data.twofa_secret);
-    return { success: valid };
+  async getProfile(userId: string) {
+    const res = await fetch(`/api/profile?id=${userId}`);
+    const data = await res.json();
+    return data.user || null;
+  }
+
+  async updateProfile(userId: string, updates: any) {
+    // Якщо updates містить balance, розгортаємо його у flat-поля
+    let flatUpdates = { ...updates };
+    if (updates.balance && typeof updates.balance === 'object') {
+      if ('spark' in updates.balance) flatUpdates.balance_spark = updates.balance.spark;
+      if ('usdt' in updates.balance) flatUpdates.balance_usdt = updates.balance.usdt;
+      if ('btc' in updates.balance) flatUpdates.balance_btc = updates.balance.btc;
+      if ('eth' in updates.balance) flatUpdates.balance_eth = updates.balance.eth;
+      delete flatUpdates.balance;
+    }
+    const res = await fetch('/api/profile', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, updates: flatUpdates }),
+    });
+    return await res.json();
+  }
+
+  async getCurrentUser() {
+    // Отримати поточного користувача через API (наприклад, через cookie/session)
+    const res = await fetch('/api/profile', {
+      credentials: 'include',
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.user || null;
+  }
+
+  // Stub для getAllProfiles, 2FA тощо (можна додати за потреби)
+  async getAllProfiles() {
+    const res = await fetch('/api/profile/all'); // Додати окремий роут, якщо потрібно
+    return await res.json();
   }
 }
 

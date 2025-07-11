@@ -36,3 +36,26 @@ body {
 .spark-gradient-hover:hover {
   background: linear-gradient(135deg, #0052cc 0%, #00b8e6 100%);
 }
+
+/* Custom horizontal scrollbar styles */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 8px;
+  background: transparent;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #a259ff, #3f2b96);
+  border-radius: 8px;
+}
+.overflow-x-auto::-webkit-scrollbar-track {
+  background: #1a1a2e;
+  border-radius: 8px;
+}
+.overflow-x-auto::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Firefox */
+.overflow-x-auto {
+  scrollbar-color: #a259ff #1a1a2e;
+  scrollbar-width: thin;
+}

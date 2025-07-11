@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import AuthModal from "@/components/AuthModal";
-import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
+import PurpleSpaceBackground from "@/components/PurpleSpaceBackground";
 
 export default function Home() {
   const [showAuth, setShowAuth] = useState(false);
@@ -18,8 +18,8 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen">
-      <Header onOpenAuth={openAuth} />
+    <main className="min-h-screen relative">
+      <PurpleSpaceBackground />
       <Hero onOpenAuth={openAuth} />
 
       {showAuth && (

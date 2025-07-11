@@ -3,8 +3,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef, useMemo } from "react";
 import * as THREE from "three";
 // @ts-ignore
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader';
-import { Group, Shape } from 'three';
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader";
+import { Group, Shape } from "three";
 
 function LightningBolt() {
   // Emoji-style lightning bolt shape from SVG
@@ -78,21 +78,36 @@ c-9 -14 -20 -25 -26 -25 -13 0 -41 -35 -41 -50 -1 -5 9 1 20 15 l21 25 -14
     const svgData = loader.parse(`<svg><path d='${svgPath}'/></svg>`);
     return svgData.paths[0].toShapes(true) as Shape[];
   }, []);
-  const extrudeSettings = useMemo(() => ({
-    steps: 1,
-    depth: 0.3, // thicker bolt
-    bevelEnabled: true,
-    bevelThickness: 0.04,
-    bevelSize: 0.03,
-    bevelSegments: 2,
-  }), []);
+  const extrudeSettings = useMemo(
+    () => ({
+      steps: 1,
+      depth: 0.3, // thicker bolt
+      bevelEnabled: true,
+      bevelThickness: 0.04,
+      bevelSize: 0.03,
+      bevelSegments: 2,
+    }),
+    [],
+  );
   return (
     // Adjust scale and position as needed for visibility
-    <group ref={meshRef} position={[0, -1, 0]} scale={[0.0004, 0.0005, 0.0004]} castShadow receiveShadow>
+    <group
+      ref={meshRef}
+      position={[0, -1, 0]}
+      scale={[0.0004, 0.0005, 0.0004]}
+      castShadow
+      receiveShadow
+    >
       {shapes.map((shape: Shape, i: number) => (
         <mesh key={i}>
           <extrudeGeometry args={[shape, extrudeSettings]} />
-          <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={0.7} metalness={0.7} roughness={0.2} />
+          <meshStandardMaterial
+            color="#a855f7"
+            emissive="#a855f7"
+            emissiveIntensity={0.7}
+            metalness={0.7}
+            roughness={0.2}
+          />
         </mesh>
       ))}
     </group>
@@ -102,17 +117,18 @@ c-9 -14 -20 -25 -26 -25 -13 0 -41 -35 -41 -50 -1 -5 9 1 20 15 l21 25 -14
 function Sparks() {
   // Animated sparks: small spheres flying away and fading
   const groupRef = useRef<THREE.Group>(null);
-  const sparks = useMemo(() =>
-    Array.from({ length: 10 }, (_, i) => ({
-      angle: Math.random() * Math.PI * 2,
-      speed: 0.008 + Math.random() * 0.012,
-      radius: 0.18 + Math.random() * 0.12,
-      ySpeed: 0.01 + Math.random() * 0.01,
-      phase: Math.random() * Math.PI * 2,
-      size: 0.03 + Math.random() * 0.02,
-      color: "#e9d5ff",
-    })),
-    []
+  const sparks = useMemo(
+    () =>
+      Array.from({ length: 10 }, (_, i) => ({
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.008 + Math.random() * 0.012,
+        radius: 0.18 + Math.random() * 0.12,
+        ySpeed: 0.01 + Math.random() * 0.01,
+        phase: Math.random() * Math.PI * 2,
+        size: 0.03 + Math.random() * 0.02,
+        color: "#e9d5ff",
+      })),
+    [],
   );
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
@@ -122,11 +138,12 @@ function Sparks() {
         const r = s.radius + Math.sin(t * 2 + s.phase) * 0.03;
         const x = Math.cos(s.angle) * r;
         const z = Math.sin(s.angle) * r;
-        const y = 0.5 + Math.abs(Math.sin(t * 2 + s.phase)) * 0.3 + s.ySpeed * t;
+        const y =
+          0.5 + Math.abs(Math.sin(t * 2 + s.phase)) * 0.3 + s.ySpeed * t;
         child.position.set(x, y, z);
         const fade = 0.7 + 0.3 * Math.abs(Math.sin(t * 2 + s.phase));
         const mat = (child as THREE.Mesh).material as THREE.Material;
-        if ('opacity' in mat) {
+        if ("opacity" in mat) {
           (mat as any).opacity = fade;
         }
       });
@@ -137,7 +154,13 @@ function Sparks() {
       {sparks.map((s, i) => (
         <mesh key={i} position={[0, 0.5, 0]}>
           <sphereGeometry args={[s.size, 12, 12]} />
-          <meshStandardMaterial color={s.color} transparent opacity={0.8} emissive="#a855f7" emissiveIntensity={0.8} />
+          <meshStandardMaterial
+            color={s.color}
+            transparent
+            opacity={0.8}
+            emissive="#a855f7"
+            emissiveIntensity={0.8}
+          />
         </mesh>
       ))}
     </group>
@@ -146,13 +169,28 @@ function Sparks() {
 
 export default function SparkLogo3D() {
   return (
-    <div style={{ width: 40, height: 70, minWidth: 40, minHeight: 70, marginTop: 45 }} className="relative">
+    <div
+      style={{
+        width: 40,
+        height: 70,
+        minWidth: 40,
+        minHeight: 70,
+        marginTop: 45,
+      }}
+      className="relative"
+    >
       <Canvas camera={{ position: [0, 0.7, 12], fov: 40 }} shadows>
         <ambientLight intensity={0.7} />
-        <directionalLight position={[2, 3, 2]} intensity={1.2} color="#a855f7" castShadow />
+        <directionalLight
+          position={[2, 3, 2]}
+          intensity={1.2}
+          color="#a855f7"
+          castShadow
+        />
+
         <LightningBolt />
         <Sparks />
       </Canvas>
     </div>
   );
-} 
+}

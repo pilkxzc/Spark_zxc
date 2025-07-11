@@ -26,20 +26,20 @@ export default function Hero({ onOpenAuth }: HeroProps) {
 
           {/* CTA Buttons */}
           {!user && (
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <button
-              onClick={() => onOpenAuth("register")}
-              className="spark-gradient spark-gradient-hover text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 hover:scale-105"
-            >
-              Start Trading Now
-            </button>
-            <button
-              onClick={() => onOpenAuth("login")}
-              className="glass-effect text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 hover:bg-white hover:bg-opacity-10"
-            >
-              Login to Account
-            </button>
-          </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+              <button
+                onClick={() => onOpenAuth("register")}
+                className="spark-gradient spark-gradient-hover text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 hover:scale-105"
+              >
+                Start Trading Now
+              </button>
+              <button
+                onClick={() => onOpenAuth("login")}
+                className="glass-effect text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 hover:bg-white hover:bg-opacity-10"
+              >
+                Login to Account
+              </button>
+            </div>
           )}
 
           {/* Features */}

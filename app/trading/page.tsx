@@ -1,8 +1,8 @@
 "use client";
-import Header from "@/components/Header";
 import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PurpleSpaceBackground from "@/components/PurpleSpaceBackground";
 
 const coins = [
   { symbol: "BTCUSDT", name: "Bitcoin", icon: "🟠" },
@@ -31,8 +31,8 @@ export default function TradingPage() {
   const selectedCoinObj = coins.find((c) => c.symbol === selectedCoin);
 
   return (
-    <main className="min-h-screen">
-      <Header onOpenAuth={() => {}} />
+    <main className="min-h-screen relative">
+      <PurpleSpaceBackground />
       <div className="h-24"></div>
       <div className="max-w-7xl mx-auto pt-[112px] p-0 sm:p-6">
         <div className="mb-8 flex items-center space-x-4 px-6">

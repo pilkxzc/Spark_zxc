@@ -1,20 +1,40 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
 import { authService } from "@/lib/auth";
 import { useRouter, usePathname } from "next/navigation";
 
 interface AuthContextType {
   user: any;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
-  register: (data: { email: string; password: string; firstName: string; lastName: string }) => Promise<{ success: boolean; message: string }>;
+  login: (
+    email: string,
+    password: string,
+  ) => Promise<{ success: boolean; message: string }>;
+  register: (data: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+  }) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   updateProfile: (updates: any) => Promise<{ success: boolean; user?: any }>;
   loading: boolean;
-  generate2FASecret: (userId: string) => Promise<{ secret: string; otpauth: string; qr: string }>;
-  enable2FA: (secret: string) => Promise<{ success: boolean; message?: string }>;
-  verify2FACode: (code: string) => Promise<{ success: boolean; message?: string }>;
+  generate2FASecret: (
+    userId: string,
+  ) => Promise<{ secret: string; otpauth: string; qr: string }>;
+  enable2FA: (
+    secret: string,
+  ) => Promise<{ success: boolean; message?: string }>;
+  verify2FACode: (
+    code: string,
+  ) => Promise<{ success: boolean; message?: string }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -35,7 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         // Якщо користувач не авторизований і знаходиться на захищеній сторінці,
         // зберігаємо поточний шлях для повернення після авторизації
-        if (pathname !== "/" && pathname !== "/login" && pathname !== "/register") {
+        if (
+          pathname !== "/" &&
+          pathname !== "/login" &&
+          pathname !== "/register"
+        ) {
           if (typeof window !== "undefined") {
             localStorage.setItem("redirectAfterLogin", pathname);
           }
@@ -50,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result.success && result.user) {
       const profile = await authService.getProfile(result.user.id);
       setUser({ ...result.user, ...profile });
-      
+
       // Перевіряємо, чи є збережений шлях для перенаправлення
       if (typeof window !== "undefined") {
         const savedRedirect = localStorage.getItem("redirectAfterLogin");
@@ -63,12 +87,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { success: result.success, message: result.message };
   };
 
-  const register = async (data: { email: string; password: string; firstName: string; lastName: string }) => {
+  const register = async (data: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+  }) => {
     const result = await authService.register(data);
     if (result.success && result.user) {
       const profile = await authService.getProfile(result.user.id);
       setUser({ ...result.user, ...profile });
-      
+
       // Перевіряємо, чи є збережений шлях для перенаправлення
       if (typeof window !== "undefined") {
         const savedRedirect = localStorage.getItem("redirectAfterLogin");
@@ -105,12 +134,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const enable2FA = async (secret: string) => {
-    if (!user) return { success: false, message: 'Not authenticated' };
+    if (!user) return { success: false, message: "Not authenticated" };
     return await authService.enable2FA(user.id, secret);
   };
 
   const verify2FACode = async (code: string) => {
-    if (!user) return { success: false, message: 'Not authenticated' };
+    if (!user) return { success: false, message: "Not authenticated" };
     return await authService.verify2FACode(user.id, code);
   };
 

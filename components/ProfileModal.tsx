@@ -36,7 +36,10 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
     avatar: user?.avatar || "",
   });
 
-  const referralLink = typeof window !== 'undefined' && user ? `${window.location.origin}/register?ref=${user.id}` : '';
+  const referralLink =
+    typeof window !== "undefined" && user
+      ? `${window.location.origin}/register?ref=${user.id}`
+      : "";
 
   if (!user) return null;
 
@@ -276,10 +279,27 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
           </div>
 
           <div className="mt-4">
-            <label className="block text-gray-400 text-sm mb-1">Your referral link:</label>
+            <label className="block text-gray-400 text-sm mb-1">
+              Your referral link:
+            </label>
             <div className="flex items-center space-x-2">
-              <input type="text" readOnly value={referralLink} className="w-full px-2 py-1 rounded bg-black text-white border border-purple-400 text-xs" />
-              <button onClick={() => { navigator.clipboard.writeText(referralLink); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className="spark-gradient spark-gradient-hover text-white px-3 py-1 rounded text-xs font-medium">{copied ? "Copied!" : "Copy"}</button>
+              <input
+                type="text"
+                readOnly
+                value={referralLink}
+                className="w-full px-2 py-1 rounded bg-black text-white border border-purple-400 text-xs"
+              />
+
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(referralLink);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                }}
+                className="spark-gradient spark-gradient-hover text-white px-3 py-1 rounded text-xs font-medium"
+              >
+                {copied ? "Copied!" : "Copy"}
+              </button>
             </div>
           </div>
 
