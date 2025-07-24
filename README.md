@@ -1,223 +1,607 @@
-# Spark — Modern Crypto Exchange
+# 🚀 Twitter Farm Manager
 
-Spark is a modern, full-featured cryptocurrency exchange platform built with Next.js, Tailwind CSS, Supabase, and react-three-fiber. It offers a seamless trading experience, advanced security, and a beautiful, responsive UI. 
-
-**Current Version:** v3 (Stable OAuth, UX improvements, protected pages, Deposit, Portfolio, Mining, Market, Admin, bugfixes for real-time balance updates)
-
----
-
-## ✨ Features
-
-- **Authentication & Roles:**
-  - Secure registration, login, and role-based access (user/admin)
-  - Session management, protected routes, and 2FA
-- **OAuth Integration:**
-  - Discord account linking via OAuth2 with robust error handling and token management
-- **Profile Management:**
-  - Edit profile, upload avatar, view referral link, connect Discord
-  - Real-time balance and avatar updates from Supabase
-- **Market:**
-  - View all available coins (SPARK, USDT, BTC, ETH, and admin-created tokens)
-  - Real-time prices, changes, and instant buy/sell
-  - Modal trading for SPARK, dedicated pages for all coins
-- **Trading:**
-  - Live TradingView charts, instant buy/sell, multiple timeframes
-- **Portfolio:**
-  - See all your balances, total portfolio value, and coin breakdown
-  - Balances always synced with Supabase
-- **Deposit:**
-  - Deposit any supported currency via card, crypto wallet, or other methods
-- **Mining:**
-  - Gamified mining of SPARK token with leaderboard
-  - Real-time balance update after mining
-- **Admin Panel:**
-  - Manage users, coins, balances, ban users, edit coins, and more
-  - Edit user balances and coin info directly
-- **Referral System:**
-  - Unique referral links for user growth
-- **Loading & UX:**
-  - Unified loading spinner, smooth navigation, and page state preservation after reload
-- **Security:**
-  - Protected routes, session management, and prevention of OAuth code reuse
-  - 2FA for enhanced account security
-- **Bugfixes:**
-  - Real-time balance and profile updates after any operation (market, mining, deposit)
-  - No local state for balances — always from Supabase
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8%2B-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey" alt="Platform">
+  <img src="https://img.shields.io/badge/Telegram-Bot-blue?logo=telegram">
+  <img src="https://img.shields.io/badge/Playwright-Automation-brightgreen?logo=playwright">
+</p>
 
 ---
 
-## 🛠️ Stack
+<p align="center">
+  <b>Мультиакаунтова система автоматизації Twitter/X з керуванням через Telegram-бота</b><br>
+  <i>Multi-account Twitter/X automation system with Telegram bot control</i>
+</p>
 
-- **Frontend:** Next.js 13+, React, Tailwind CSS, react-three-fiber, TradingView widgets
-- **Backend:** Supabase (Postgres, Auth, Storage)
-- **OAuth:** Discord
-- **State:** React Context API, Zustand
-- **Other:** Lucide, React Icons
-
----
-
-## 🚀 Quick Start
-
-1. **Clone the repo:**
-   ```bash
-   git clone https://github.com/gerberaa/Spark_zxc.git
-   cd Spark_zxc
-   ```
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-3. **Configure environment variables:**
-   - Copy `.env.example` to `.env.local` and fill in your Supabase keys and other secrets
-4. **Run locally:**
-   ```bash
-   npm run dev
-   ```
-5. **Deploy:**
-   - Deploy to Vercel, Netlify, or your favorite platform
-   - Set all required environment variables in your deployment settings
+> _See [COMMANDS.md](./COMMANDS.md) for a full list of commands and buttons._
 
 ---
 
-## 📂 Project Structure
+## 🖼️ Скріншоти
 
-- `app/` — Next.js app routes (pages, API, layouts)
-- `components/` — UI components (Header, Modals, Spinners, etc.)
-- `contexts/` — React Contexts (Auth, etc.)
-- `lib/` — API and service logic (auth, coins)
-- `public/` — Static assets (images, icons)
-- `README.md` — This file
+> _Додайте свої скріншоти інтерфейсу Telegram-бота, randomizer-бота, приклади логів, структури профілів тощо._
 
----
-
-## 📝 Changelog (v3)
-
-- Fixed OAuth Discord integration (no more 401/400/500 errors)
-- Prevented double code usage in OAuth
-- Added 2FA and Discord linking to profile
-- Improved protected routes and page reload UX
-- Added Deposit page with multi-currency support
-- Unified loading spinner for all protected pages
-- Admin panel improvements (user/coin management)
-- Refactored AuthContext for stable navigation
-- **Bugfix:** Real-time balance/profile update after any operation (market, mining, deposit)
-- **Bugfix:** No local state for balances — always from Supabase
-- UI/UX polish
+| Головне меню | Завдання | Рандомізатор |
+|:---:|:---:|:---:|
+| ![main_menu](screenshots/main_menu.png) | ![tasks](screenshots/tasks.png) | ![randomizer](screenshots/randomizer.png) |
 
 ---
 
-## 🧑‍💻 For Developers
+## 🌟 Особливості
 
-- **TypeScript** throughout the codebase
-- **ESLint** and **Prettier** for code quality
-- **Atomic components** and modern React patterns
-- **API routes** for backend logic (Next.js API, Supabase)
-- **Easy to extend:** Add new coins, features, or integrations
-- **Testing:** (Add your preferred testing framework)
-
----
-
-## 🛡️ Security & Best Practices
-
-- All sensitive data is stored in Supabase (no local storage for balances)
-- OAuth tokens are handled securely
-- 2FA and Discord linking for extra security
-- Protected routes and session checks everywhere
-- No sensitive data in the frontend code
+- **Автоматизація Twitter/X**: Like, Follow, Retweet, Visit, Comment через Playwright
+- **Керування через Telegram**: Зручний бот з inline-кнопками, FSM, багаторівневим меню
+- **Підтримка проксі**: Унікальний проксі для кожного профілю, автоматичне тестування
+- **Рандомізатор**: Окремий бот для випадкових дій з вибраних профілів
+- **Гнучке керування профілями**: Вмикання/вимикання, групове керування, логування
+- **Адмін-панель**: Додавання/видалення адміністраторів, контроль доступу
+- **Детальна статистика**: По завданнях, профілях, проксі, randomizer-боту
+- **Безпека**: Всі дані локально, доступ лише для власника/адмінів
 
 ---
 
-## 🏗️ Deployment
+## 📁 Структура проекту
 
-- **Vercel:** Recommended for Next.js
-- **Netlify, Render, Railway:** Also supported
-- **Supabase:** Free tier is enough for MVP, but upgrade for production
-- **Environment variables:** Set all Supabase keys, Discord OAuth, etc.
+```text
+bot kripto legens/
+├─ profiles/           # Профілі акаунтів
+│  ├─ prof_1/
+│  │  ├─ session.json  # Дані сесії
+│  │  ├─ config.json   # Конфігурація профілю
+│  │  └─ log.json      # Логи профілю
+│  └─ prof_2/
+├─ tasks/              # Завдання
+│  └─ tasks.json
+├─ telegram_bot/       # Telegram бот
+│  ├─ bot.py
+│  ├─ randomizer_bot.py
+│  └─ utils.py
+├─ core/               # Ядро системи
+│  ├─ worker.py
+│  └─ twitter_api.py
+├─ main.py             # Головний файл
+├─ setup_profiles.py   # Масове налаштування профілів
+├─ config.json         # Конфігурація (у .gitignore)
+├─ config.json.example # Приклад конфігурації
+├─ requirements.txt    # Залежності
+├─ .gitignore          # Ігнорування секретів/тимчасових файлів
+├─ LICENSE             # Ліцензія
+├─ COMMANDS.md         # Список команд і кнопок
+└─ proxies.txt         # Проксі для профілів
+```
 
 ---
 
-## 🐞 Bug Reporting & Support
+## 🗂️ Детальний опис структури проекту
 
-- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues) — for bugs, feature requests, and questions
-- [Discord](https://discord.gg/your-link) — for community support
+### profiles/
+Папка з усіма профілями Twitter-акаунтів. Кожен профіль у власній папці (prof_1, prof_2, ...).
+- `config.json` — налаштування профілю (username, proxy, user_agent, active, randomizer_enabled)
+- `session.json` — сесія браузера для Playwright (автоматично створюється)
+- `log.json` — логи дій для цього профілю
+
+**Приклад config.json профілю:**
+```json
+{
+  "username": "@legend123",
+  "proxy": "http://user:pass@ip:port",
+  "user_agent": "Mozilla/5.0...",
+  "active": true,
+  "randomizer_enabled": true
+}
+```
+
+**Приклад log.json:**
+```json
+[
+  {
+    "timestamp": "2024-06-01T12:34:56",
+    "action": "like",
+    "target": "https://twitter.com/user/status/123456",
+    "result": "success"
+  },
+  {
+    "timestamp": "2024-06-01T12:35:10",
+    "action": "follow",
+    "target": "https://twitter.com/target_user",
+    "result": "fail",
+    "error": "Proxy timeout"
+  }
+]
+```
+
+### tasks/
+Папка для зберігання завдань.
+- `tasks.json` — масив завдань у форматі JSON (тип, ціль, статус, кількість, профілі)
+
+**Приклад tasks.json:**
+```json
+[
+  {
+    "task_id": 1,
+    "type": "like",
+    "target_url": "https://twitter.com/user/status/123456",
+    "status": "pending",
+    "quantity": 10,
+    "profiles": ["prof_1", "prof_2"]
+  },
+  {
+    "task_id": 2,
+    "type": "follow",
+    "target_url": "https://twitter.com/target_user",
+    "status": "done",
+    "quantity": 5,
+    "profiles": ["prof_3"]
+  }
+]
+```
+
+### telegram_bot/
+Весь код Telegram-бота.
+- `bot.py` — основний бот (керування профілями, завданнями, проксі, адмінами)
+- `randomizer_bot.py` — окремий бот для рандомних дій (лайки, фоллови, перегляди)
+- `utils.py` — допоміжні функції (робота з проксі, профілями, відсотками, FSM)
+
+### core/
+Ядро системи — логіка роботи з Twitter через Playwright.
+- `twitter_api.py` — клас для взаємодії з Twitter (автоматизація дій)
+- `worker.py` — логіка виконання завдань у потоках
+
+### main.py
+Головний файл запуску. Запускає основного Telegram-бота та randomizer-бота (через subprocess).
+
+### setup_profiles.py
+Скрипт для масового налаштування профілів: призначення проксі, тестування проксі, відкриття браузерів для ручної авторизації.
+
+### config.json / config.json.example
+Файл конфігурації проекту. У репозиторії має бути лише приклад (config.json.example), а реальний config.json — у .gitignore!
+
+**Приклад config.json.example:**
+```json
+{
+  "telegram_token": "YOUR_BOT_TOKEN",
+  "randomizer_telegram_token": "YOUR_RANDOMIZER_BOT_TOKEN",
+  "owner_id": 123456789,
+  "max_threads": 5,
+  "headless": true
+}
+```
+
+### requirements.txt
+Список усіх Python-бібліотек, які потрібні для роботи проекту.
+
+### .gitignore
+Захищає від випадкового заливання на GitHub файлів з чутливою інформацією, тимчасових файлів, логів, кешу, сесій, IDE-файлів.
+
+**Типовий .gitignore:**
+```gitignore
+__pycache__/
+*.py[cod]
+*.log
+logs/
+profiles/*/session.json
+config.json
+venv/
+.env
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/
+.vscode/
+.idea/
+```
+
+### LICENSE
+Вказує, на яких умовах можна використовувати, змінювати і поширювати ваш код. Для MIT — стандартний текст MIT License.
+
+### COMMANDS.md
+Повний список усіх команд, кнопок, inline-кнопок, які є у Telegram-боті та randomizer-боті.
+
+### proxies.txt
+Список проксі для автоматичного призначення профілям. Формат:
+```
+IP:PORT:USERNAME:PASSWORD
+141.11.206.5:45002:9DJ7XO79:0AV59FWJ
+5.253.67.107:46782:9DJ7XO79:0AV59FWJ
+```
+
+### randomizer_cooldown.json
+Зберігає інформацію про cooldown для кожного профілю/URL (щоб не було спаму).
+
+### randomizer_log.txt
+Лог усіх дій randomizer-бота (який профіль, яка дія, результат, час, помилки).
+
+### logs/
+Папка для додаткових логів (якщо потрібно).
+
+### test-results/, playwright-report/
+Тимчасові файли Playwright (автоматично створюються під час тестів).
+
+### .vscode/, .idea/
+Налаштування IDE (не потрібні у репозиторії).
+
+### .DS_Store, Thumbs.db
+Системні файли macOS/Windows (не потрібні у репозиторії).
+
+---
+
+## 📋 Документація
+
+- **Повний список команд і кнопок:** [COMMANDS.md](./COMMANDS.md)
+- **Як додавати профілі:** через Telegram-бота або вручну (див. вище)
+- **Як працювати з проксі:** автоматичне призначення, тестування, статистика
+- **Як запускати:**
+  - `python main.py` — основний бот
+  - `python telegram_bot/randomizer_bot.py` — randomizer-бот
+  - `python setup_profiles.py setup` — масове налаштування профілів
+
+---
+
+## 🛡️ Важливі зауваження
+
+> **Всі секрети (токени, сесії, проксі) мають бути у .gitignore!**
+> 
+> **Використовуйте якісні проксі та реальні User-Agent для уникнення блокувань!**
+
+- Доступ до бота лише для власника (`owner_id`) та адміністраторів
+- Всі дані зберігаються локально у JSON
+- Логування всіх дій для відстеження
+
+---
+
+## 🤝 Contributing
+
+Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
 
 ---
 
 ## ❓ FAQ
 
-**Q: Why is my balance not updating after trading/mining?**
-A: All balances are now always fetched from Supabase after any operation. If you still see issues, try reloading or check your Supabase data.
+**Q: Чи можна запускати на Linux?**
+- A: Так, Playwright і aiogram підтримують Linux. Перевірте, щоб були встановлені всі залежності.
 
-**Q: How do I add a new coin?**
-A: Use the Admin Panel to add/edit coins. They will appear in the market automatically.
+**Q: Як додати новий тип завдання?**
+- A: Додайте новий тип у tasks.json, реалізуйте відповідний метод у twitter_api.py та обробку у bot.py.
 
-**Q: How do I reset my password or enable 2FA?**
-A: Go to your profile page for all security settings.
+**Q: Чи можна підключити інший месенджер?**
+- A: Архітектура дозволяє додати новий бот, але потрібно реалізувати окремий handler.
 
-**Q: Can I use my own Supabase instance?**
-A: Yes! Just set your Supabase keys in `.env.local`.
+**Q: Що робити, якщо бот не бачить профілі?**
+- A: Перевірте структуру папки profiles/ та наявність config.json у кожному профілі.
 
----
-
-# Українською
-
-# Spark — Сучасна Криптобіржа
-
-Spark — це сучасна платформа для обміну криптовалют, створена на Next.js, Tailwind CSS, Supabase та react-three-fiber. Вона забезпечує зручний трейдинг, розширену безпеку та стильний інтерфейс.
-
-**Версія:** v3 (Стабільний OAuth, покращення UX, захист сторінок, Deposit, Portfolio, Mining, Market, Admin, багфікси для балансу)
+**Q: Як змінити відсоток профілів для randomizer?**
+- A: Через головний бот у меню "🎲 Управління рандомізатором". 
 
 ---
 
-### Можливості
+## ⚡️ Встановлення та запуск
 
-- Аутентифікація, ролі, 2FA, Discord OAuth
-- Профіль, аватар, реферальна система
-- Маркет (SPARK, USDT, BTC, ETH, додані токени)
-- Портфоліо, депозити, майнінг, трейдинг
-- Адмін-панель (керування користувачами, монетами, балансами)
-- Баланс завжди з бази, без локального кешу
-- Миттєве оновлення балансу після будь-якої операції
-- Захищені сторінки, сесії, безпечний бекенд
-
----
-
-### Швидкий старт
-
-1. Клонувати репозиторій:
+1. **Клонування репозиторію**
    ```bash
-   git clone https://github.com/gerberaa/Spark_zxc.git
-   cd Spark_zxc
+   git clone https://github.com/yourusername/twitter-farm-manager.git
+   cd twitter-farm-manager
    ```
-2. Встановити залежності:
+2. **Створення та активація віртуального середовища**
    ```bash
-   npm install
+   python -m venv venv
+   source venv/bin/activate  # Linux/Mac
+   venv\Scripts\activate   # Windows
    ```
-3. Налаштувати змінні середовища (`.env.local`)
-4. Запустити локально:
+3. **Встановлення залежностей**
    ```bash
-   npm run dev
+   pip install -r requirements.txt
    ```
-5. Деплой на Vercel або іншу платформу
+4. **Встановлення Playwright браузерів**
+   ```bash
+   playwright install chromium
+   ```
+5. **Створення файлу конфігурації**
+   - Скопіюйте `config.json.example` у `config.json` і заповніть свої дані.
 
 ---
 
-### Контакти
+## 👤 Робота з профілями
 
-- [GitHub Issues](https://github.com/gerberaa/Spark_zxc/issues)
-- [Discord](https://discord.gg/your-link)
+- **Додавання через Telegram-бота:**
+  1. Натисніть “➕ Add Profile”
+  2. Введіть дані у форматі:
+     ```
+     Username: @your_username
+     Proxy: http://user:pass@ip:port
+     User-Agent: Mozilla/5.0...
+     ```
+- **Додавання вручну:**
+  1. Створіть папку `profiles/prof_N`
+  2. Додайте `config.json` (див. приклад вище)
+  3. Запустіть `python setup_profiles.py setup` для автоматичного призначення проксі та відкриття браузера для авторизації
+- **Перевірка авторизації профілів:**
+   ```bash
+   python setup_profiles.py auth
+   ```
 
 ---
 
-### Автори та підтримка
+## 🌐 Робота з проксі
 
-- [gerberaa](https://github.com/gerberaa) — автор та мейнтейнер
-- Всі, хто допомагав з тестуванням, багфіксами та ідеями!
+- **Формат proxies.txt:**
+  ```
+  IP:PORT:USERNAME:PASSWORD
+  ```
+- **Призначення проксі:**
+  - Через Telegram-бота кнопкою “🌐 Призначити проксі”
+  - Через скрипт: `python setup_profiles.py setup`
+- **Тестування проксі:**
+  - Через Telegram-бота кнопкою “🧪 Тест проксі”
+  - Через скрипт: `python setup_profiles.py proxy`
+- **Статистика проксі:**
+  - Через Telegram-бота кнопкою “📊 Статистика проксі”
 
 ---
 
-<<<<<<< HEAD
-**Завжди актуальна документація та підтримка — у цьому README та на Discord!** 
-=======
-**Завжди актуальна документація та підтримка — у цьому README та на Discord!** 
->>>>>>> eae26a7854b578d9bd93134776f84f8a19fd3c57
+## 📋 Робота із завданнями
+
+- **Створення завдання:**
+  - Через Telegram-бота кнопкою “➕ Add Task”
+  - Виберіть тип дії (Like, Follow, Retweet, Visit, Comment)
+  - Вкажіть посилання та кількість виконань
+- **Видалення/очищення завдань:**
+  - Через Telegram-бота кнопками “🗑 Видалити”, “🧹 Очистити всі таски”
+- **Виконання завдань:**
+  - Кнопка “🚀 Run” — запуск усіх завдань
+  - Кнопка “⏹ Stop” — зупинка виконання
+
+---
+
+## 🎲 Робота з randomizer-ботом
+
+- **Запуск:**
+  ```bash
+  python telegram_bot/randomizer_bot.py
+  ```
+- **Використання:**
+  - Надішліть посилання на твіт або профіль у randomizer-бот
+  - Бот автоматично вибере профілі (з randomizer_enabled: true) і виконає випадкові дії
+- **Налаштування відсотка профілів:**
+  - Через головний бот у меню “🎲 Управління рандомізатором”
+- **Перегляд статистики:**
+  - Кнопка “📊 Статистика рандомізатора”
+
+---
+
+## 🛠️ Troubleshooting
+
+| Проблема | Причина | Рішення |
+|----------|---------|---------|
+| Бот не запускається | Неправильний Python/залежності | Перевірте версію Python, встановіть всі залежності |
+| Не працює Playwright | Не встановлені браузери | Виконайте `playwright install chromium` |
+| Не додаються профілі | Неправильний формат config.json | Перевірте структуру файлу, див. приклад |
+| Не працює проксі | Проксі заблокований/недоступний | Перевірте proxies.txt, протестуйте проксі |
+| Не виконується завдання | Профіль неактивний/неавторизований | Перевірте статус профілю, авторизацію |
+
+---
+
+## 🏗️ Архітектура
+
+```mermaid
+flowchart TD
+    subgraph Telegram
+        A[User] -->|Commands| B[Telegram Bot]
+    end
+    B -->|Manage| C[Profiles]
+    B -->|Tasks| D[Tasks]
+    B -->|Proxy| E[Proxy Manager]
+    B -->|Randomizer| F[Randomizer Bot]
+    F -->|Actions| C
+    C -->|API| G[Twitter (Playwright)]
+    D -->|Executes| G
+    E -->|Assign/Test| C
+```
+
+---
+
+## 🧪 Розробка та тестування
+
+- **Тестування Playwright:**
+  ```bash
+  pytest tests/
+  ```
+- **Додавання нових команд:**
+  - Додайте опис у COMMANDS.md
+  - Реалізуйте handler у bot.py
+- **CI/CD:**
+  - Рекомендується додати GitHub Actions для lint/test
+
+---
+
+## 📞 Контакти та підтримка
+
+- **Автор**: [Ваше ім’я або GitHub](https://github.com/yourusername)
+- **Питання/баги**: Створюйте issue на GitHub
+- **Telegram для зв’язку**: @your_telegram
+
+---
+
+## 📜 Ліцензія та використання
+
+- **MIT License** — можна використовувати, змінювати, поширювати з посиланням на автора 
+
+---
+
+## 🏆 Огляд функціоналу
+
+- **Масове керування Twitter/X акаунтами** через зручний Telegram-інтерфейс
+- **Автоматизація дій**: лайки, фоллови, ретвіти, коментарі, перегляди профілів
+- **Гнучке керування проксі**: автоматичне призначення, тестування, статистика
+- **Рандомізатор**: випадкові дії з обраних профілів, гнучке налаштування відсотка участі
+- **Менеджмент завдань**: створення, групування, видалення, очищення, статистика
+- **Менеджмент профілів**: активація/деактивація, групове керування, логування
+- **Адмін-панель**: додавання/видалення адміністраторів, контроль доступу
+- **Детальне логування**: всі дії зберігаються для аудиту та відстеження
+- **Безпечна архітектура**: всі дані локально, доступ лише для власника/адмінів
+
+---
+
+## 💻 Вимоги до системи
+
+- **Python**: 3.8+
+- **Playwright**: для автоматизації браузера (інсталяція: `pip install playwright` + `playwright install chromium`)
+- **aiogram**: для Telegram-бота
+- **asyncio**: для асинхронного виконання
+- **ОС**: Windows або Linux (рекомендовано сервер/віртуалка з постійним інтернетом)
+- **RAM**: від 2 ГБ (чим більше профілів — тим більше потрібно)
+- **Доступ до Telegram API** (бот-токен)
+- **Якісні проксі** (рекомендовано приватні SOCKS5/HTTP)
+
+---
+
+## 🧩 Пояснення кнопок та команд
+
+| Кнопка/Команда | Опис |
+|---|---|
+| `/start` | Запуск бота, показує головне меню |
+| `/help` | Виводить список усіх команд та кнопок |
+| `/addadmin <user_id>` | Додає нового адміністратора (тільки для власника) |
+| `/removeadmin <user_id>` | Видаляє адміністратора (тільки для власника) |
+| `/admins` | Показує всіх адміністраторів |
+| **📋 Tasks** | Перегляд, видалення, очищення завдань |
+| **➕ Add Task** | Додавання нового завдання (з вибором типу, кількості, профілів) |
+| **👥 Profiles** | Перегляд, активація/деактивація, видалення профілів |
+| **➕ Add Profile** | Додавання нового профілю (через форму або вручну) |
+| **🚀 Run** | Запуск виконання всіх завдань |
+| **⏹ Stop** | Зупинка виконання завдань |
+| **📊 Stats** | Статистика по завданнях, профілях, проксі |
+| **🌐 Призначити проксі** | Автоматичне призначення проксі до профілів |
+| **🧪 Тест проксі** | Перевірка працездатності всіх проксі |
+| **📊 Статистика проксі** | Статистика по проксі |
+| **🔐 Перевірити авторизацію** | Перевірка статусу авторизації профілів |
+| **🎲 Управління рандомізатором** | Вибір профілів для randomizer, налаштування відсотка |
+| **📊 Статистика рандомізатора** | Детальна статистика randomizer-бота |
+| **ℹ️ Допомога** | Вивід повної довідки |
+
+---
+
+## 📚 Приклади сценаріїв використання
+
+### 1. Масове лайкання твіта з 10 профілів
+- Додаєте профілі (через бота або вручну)
+- Додаєте завдання типу Like, вказуєте посилання на твіт, кількість 10
+- Запускаєте виконання — бот автоматично розподіляє лайки між профілями
+
+### 2. Випадковий фоллов з 30% профілів через randomizer
+- Вмикаєте randomizer для потрібних профілів
+- Встановлюєте відсоток участі 30%
+- Надсилаєте посилання на профіль у randomizer-бот
+- Бот випадково вибирає 30% профілів і виконує фоллов
+
+### 3. Перевірка та тестування проксі
+- Додаєте/оновлюєте proxies.txt
+- Через бота натискаєте “🧪 Тест проксі” — отримуєте звіт про працездатність
+
+### 4. Групове відкриття браузерів для авторизації
+- Через бота або скрипт setup_profiles.py відкриваєте браузери для всіх профілів
+- Авторизуєте кожен профіль вручну (разово)
+
+---
+
+## 🎲 Логіка randomizer-бота
+
+- Працює як окремий Telegram-бот (token у config.json)
+- Приймає посилання на твіт або профіль
+- Вибирає випадкову підмножину профілів (відсоток задається адміністратором)
+- Для кожного профілю визначає дію (лайк, фоллов, перегляд) за ймовірностями:
+  - Твіт: 40% лайк, 60% перегляд
+  - Профіль: 5% фоллов, 95% перегляд
+- Дотримується cooldown (1 година між діями для одного URL/профілю)
+- Логує всі дії у randomizer_log.txt
+- Всі налаштування randomizer (відсоток, профілі) змінюються через головний бот
+
+---
+
+## 📝 Пояснення структури логів
+
+- **profiles/prof_X/log.json** — масив об’єктів:
+  ```json
+  [
+    {
+      "timestamp": "2024-06-01T12:34:56",
+      "action": "like",
+      "target": "https://twitter.com/user/status/123456",
+      "result": "success"
+    },
+    {
+      "timestamp": "2024-06-01T12:35:10",
+      "action": "follow",
+      "target": "https://twitter.com/target_user",
+      "result": "fail",
+      "error": "Proxy timeout"
+    }
+  ]
+  ```
+- **randomizer_log.txt** — текстовий лог:
+  ```
+  [2024-06-01T12:34:56] prof_1: LIKE -> SUCCESS | https://twitter.com/user/status/123456
+  [2024-06-01T12:35:10] prof_2: FOLLOW -> ERROR | https://twitter.com/target_user | ERROR: Proxy timeout
+  ```
+- **randomizer_cooldown.json** — словник останніх дій для cooldown:
+  ```json
+  {
+    "prof_1|https://twitter.com/user/status/123456": 1717233296
+  }
+  ```
+
+---
+
+## 🔒 Безпека та best practices
+
+- **Всі секрети (токени, сесії, проксі) — у .gitignore!**
+- **Використовуйте приватні проксі** (уникайте публічних)
+- **Регулярно змінюйте паролі та проксі**
+- **Не зберігайте реальні токени у відкритому доступі**
+- **Використовуйте окремий Telegram-бот для randomizer**
+- **Використовуйте headless-режим для більшої анонімності**
+- **Використовуйте реальні User-Agent**
+- **Всі дії логуються для аудиту**
+
+---
+
+## 🧑‍💻 Для розробників
+
+### Структура коду
+- **telegram_bot/bot.py** — основна логіка Telegram-бота, FSM, обробка команд, меню
+- **telegram_bot/randomizer_bot.py** — логіка randomizer-бота
+- **telegram_bot/utils.py** — утиліти для роботи з профілями, проксі, FSM
+- **core/twitter_api.py** — клас для Playwright-автоматизації Twitter
+- **core/worker.py** — виконання завдань у потоках
+- **setup_profiles.py** — масове налаштування профілів
+
+### Розширення функціоналу
+- Додавайте нові типи завдань у tasks.json, реалізуйте метод у twitter_api.py, додайте обробку у bot.py
+- Додавайте нові кнопки/команди у bot.py та COMMANDS.md
+- Для кастомних сценаріїв — створюйте власні скрипти на основі worker.py
+
+### Тестування
+- Для Playwright — пишіть тести у папці tests/ (pytest)
+- Для Telegram-бота — використовуйте aiogram test utils
+
+### CI/CD
+- Додайте GitHub Actions для автоматичного lint/test (див. офіційну документацію)
+- Рекомендується використовувати pre-commit hooks для перевірки коду
+
+### Міграції/оновлення
+- Для оновлення структури профілів/завдань — пишіть міграційні скрипти (Python)
+- Для оновлення залежностей — оновлюйте requirements.txt та перевіряйте сумісність
+
+### Кастомізація під свої задачі
+- Можна змінювати ймовірності дій randomizer у randomizer_bot.py
+- Можна додавати власні типи завдань, кнопки, сценарії
+- Можна інтегрувати інші месенджери (WhatsApp, Viber) через окремі боти
+
+--- 
